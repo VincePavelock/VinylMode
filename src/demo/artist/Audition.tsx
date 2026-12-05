@@ -29,6 +29,7 @@ export function Audition({ music, track, section, start, title }: { music: Music
 
   const toggle = () => {
     synth.current ??= new DemoSynth();
+    synth.current.unlock();
     if (playing) { synth.current.pause(); setPlaying(false); return; }
     player.pause();
     synth.current.play(music, track, start + t);

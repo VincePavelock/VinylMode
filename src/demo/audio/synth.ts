@@ -75,6 +75,11 @@ export class DemoSynth {
     return this.ctx;
   }
 
+  /** Create/resume the audio context. Call synchronously inside a user gesture. */
+  unlock() {
+    void this.ensure().resume();
+  }
+
   get stepDur() {
     return this.song ? 60 / this.song.bpm / 4 : 0.1;
   }

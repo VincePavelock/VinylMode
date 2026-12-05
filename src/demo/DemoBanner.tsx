@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from './store';
 import { usePlayer } from './audio/PlayerContext';
@@ -10,6 +11,12 @@ export function DemoBanner() {
   const { pause } = usePlayer();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!confirming) return;
+    const t = window.setTimeout(() => setConfirming(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [confirming]);
   const env = pathname.startsWith('/artist') ? 'artist' : pathname.startsWith('/engineer') ? 'engineer' : 'fan';
   return (
     <div className="vm-demo-banner" role="note" aria-label="Demonstration notice">
@@ -26,16 +33,17 @@ export function DemoBanner() {
       </nav>
       <button
         type="button"
-        className="vm-demo-banner__reset"
+        className={`vm-demo-banner__reset${confirming ? ' is-confirming' : ''}`}
         onClick={() => {
-          if (window.confirm('Reset the demonstration to its starting state?')) {
-            pause();
-            reset();
-            navigate('/');
-          }
+          // Two-step confirm (window.confirm is unavailable in sandboxed viewers).
+          if (!confirming) { setConfirming(true); return; }
+          setConfirming(false);
+          pause();
+          reset();
+          navigate('/');
         }}
       >
-        Reset demo
+        {confirming ? 'Click again to reset' : 'Reset demo'}
       </button>
     </div>
   );

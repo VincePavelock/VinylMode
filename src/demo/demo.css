@@ -28,6 +28,7 @@
   min-height: 30px; cursor: pointer; color: var(--vm-text-muted); font-size: 0.75rem;
 }
 .vm-demo-banner__reset:hover { color: var(--vm-text); border-color: var(--vm-text-muted); }
+.vm-demo-banner__reset.is-confirming { color: var(--vm-accent-ink); background: var(--vm-accent); border-color: var(--vm-accent); }
 
 /* ---------- Generic bits ---------- */
 .vm-section { margin-top: clamp(3rem, 7vw, 5rem); }

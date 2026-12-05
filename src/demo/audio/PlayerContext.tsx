@@ -59,6 +59,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const cueThenStart = useCallback((n: NowPlaying, offset: number) => {
+    // Browsers only allow audio to start from a user gesture: unlock now, play after the needle drops.
+    getSynth().unlock();
     if (cueTimer.current) window.clearTimeout(cueTimer.current);
     setCueing(true);
     setPlaying(true);
