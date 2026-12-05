@@ -44,7 +44,7 @@ A new session should read, in order: `CLAUDE.md` → this file →
 
 ## VinylMode 3.0 — founders / engine track
 
-- [ ] Prepare Devin's artist pack on a Mac, outside the repository (`docs/SHOWCASE.md`).
+- [ ] Open the 3.0.1 demonstration and upload Devin's master directly (no artist pack needed).
 - [ ] Confirm the R&D master is the authorised master (verification is yours; the app only fingerprints it).
 - [ ] Provide a VinylCode gateway implementing `docs/ENGINE_INTERFACE.md` (CORS for localhost), or export render + manifest for manual transfer.
 - [ ] Production: server-side identity/rights verification and Storage-backed assets (02A) before any real data leaves a Mac.
@@ -65,5 +65,6 @@ A new session should read, in order: `CLAUDE.md` → this file →
 | Security audit doc | Complete | `bc880d4` |
 | 01.5 Visual review & preview tooling | Complete, awaiting founder review | see `git log` |
 | Interactive prototype | Complete, awaiting founder review | see `git log` |
-| 3.0 Private demonstration | Complete, awaiting founder review | see `git log` |
+| 3.0 Private demonstration | Complete | `8a6eca4` |
+| 3.0.1 Upload-first artist onboarding | Complete, awaiting founder review | see `git log` |
 | 02A Artist backend | Not started — awaiting approval | — |

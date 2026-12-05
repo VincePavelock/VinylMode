@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { loadEngineSettings } from '../lib/engineClient';
 import { gates, useShowcase } from '../state';
 import { Locked, Page, Pill } from '../ui';
 
@@ -6,11 +7,11 @@ import { Locked, Page, Pill } from '../ui';
 export function Status() {
   const { state } = useShowcase();
   const g = gates(state);
-  if (!g.masterOk) return <Page eyebrow="Production" title="Production status"><Locked>Supply your master in step 2 first.</Locked></Page>;
+  if (!g.masterOk) return <Page eyebrow="Production" title="Production status"><Locked>Upload your master and confirm your details first. <Link to="/artist">Upload a master</Link></Locked></Page>;
   const conn = state.render?.connectivity ?? state.engine.connectivity;
   const rows: [string, boolean, string][] = [
     ['Original master received and fingerprinted', true, 'Kept unmodified'],
-    ['Processed by VinylCode', g.rendered, state.render ? `Engine ${state.render.manifest.engineVersion}` : state.engine.state ? `Engine: ${state.engine.state}` : 'Waiting for engineering to submit'],
+    ['Processed by VinylCode', g.rendered, state.render ? `Engine ${state.render.manifest.engineVersion}` : state.engine.state && state.engine.connectivity === 'live' ? `In progress: ${state.engine.state}` : loadEngineSettings().endpoint ? 'Queued for engineering to send to VinylCode' : 'Pending: VinylCode is not connected on this Mac yet. Engineering will connect it, or bring in a genuine VinylCode render'],
     ['Engineering review', g.engOk, state.engineering?.decision === 'rejected' ? 'Returned for re-processing' : g.engOk ? 'Approved' : 'Pending'],
     ['Your 30-second audition', g.artistOk, g.artistOk ? 'Approved by you' : g.engOk ? 'Ready for you' : 'Opens after engineering approval'],
   ];

@@ -42,8 +42,8 @@ export function Mark({ size = 22 }: { size?: number }) {
 }
 
 export const STEPS = [
-  { n: 1, to: '/artist', label: 'Recognise', who: 'Artist' },
-  { n: 2, to: '/artist/master', label: 'Master', who: 'Artist' },
+  { n: 1, to: '/artist', label: 'Upload', who: 'Artist' },
+  { n: 2, to: '/artist/details', label: 'Details', who: 'Artist' },
   { n: 3, to: '/engineer', label: 'VinylCode', who: 'Engineering' },
   { n: 4, to: '/engineer/review', label: 'Review', who: 'Engineering' },
   { n: 5, to: '/artist/audition', label: 'Audition', who: 'Artist' },
@@ -52,7 +52,7 @@ export const STEPS = [
 ] as const;
 
 export function stepDone(n: number, g: ReturnType<typeof gates>) {
-  return [g.rightsOk, g.masterOk, g.rendered, g.engOk, g.artistOk, g.editionOk && g.authorized, g.acquired][n - 1] ?? false;
+  return [g.uploaded, g.masterOk, g.rendered, g.engOk, g.artistOk, g.editionOk && g.authorized, g.acquired][n - 1] ?? false;
 }
 
 export function JourneyRail({ engineer }: { engineer: boolean }) {

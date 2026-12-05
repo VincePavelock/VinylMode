@@ -16,10 +16,19 @@ Use Chrome. Everything you load stays in that browser on that Mac (IndexedDB).
 
 ## The seven steps
 
-1. **Recognise:** open the artist pack folder. VinylMode shows the profile, catalogue
-   and recording, then the artist confirms identity and rights.
-2. **Master:** use the master found in the pack, or choose one. It is fingerprinted
-   (SHA-256) and never modified.
+1. **Upload:** the artist drags in, or chooses, their master. Accepted: WAV (including
+   BWF and RF64), AIFF/AIFF-C and FLAC. MP3/AAC and other compressed files are refused
+   with an explanation; Apple Lossless (.m4a) is not yet supported. The master is
+   fingerprinted (SHA-256) and never modified. An artist name or an existing release
+   link can be entered on the same screen (links are noted, never fetched).
+2. **Details:** VinylMode reads the format and any embedded tags and artwork (RIFF
+   INFO, ID3, AIFF text chunks, FLAC Vorbis comments and pictures), offers a clearly
+   labelled guess from an "Artist - Title" file name, and the artist confirms or
+   corrects: name, title, ISRC, release type and title, optional artwork, and, if the
+   song was released on vinyl before, that edition's name and look. Four plain-language
+   rights confirmations follow. VinylMode builds the artist record (`artist.json`
+   equivalent) itself. Catalogue lookup services are not connected in this demonstration
+   and the app says so.
 3. **VinylCode** (Engineering): submit to the live engine gateway, or import a genuine
    render by **manual transfer**. Each render is labelled with how it arrived.
 4. **Review** (Engineering): specs, hashes and engine-measured loudness, plus
@@ -34,10 +43,16 @@ Use Chrome. Everything you load stays in that browser on that Mac (IndexedDB).
    not reportable) and plays it. Speed changes are visual only; audio always plays at
    true pitch and tempo.
 
-## Artist pack (kept on your Mac, never committed)
+Browser playback: Chrome plays WAV and FLAC; Safari also plays AIFF. An AIFF master
+is accepted and sent to VinylCode unchanged in any browser, and the app says when the
+side-by-side audition needs Safari or a WAV/FLAC copy.
 
-A folder containing `artist.json`, the authorised artwork and, optionally, the master.
-Keep it outside the repository; `artist-packs/` and `artist.json` are git-ignored.
+## Artist pack (optional Engineering utility)
+
+Artists never need this. Engineering → Artist pack can import a prepared folder
+(`artist.json`, artwork and, optionally, the master) or export the artist's confirmed
+details as `artist.json`. Keep packs outside the repository; `artist-packs/` and
+`artist.json` are git-ignored.
 
 ```json
 {

@@ -12,6 +12,7 @@ import { fmtDuration } from '../lib/inspect';
 import { useAB } from '../useAB';
 import { gates, useShowcase } from '../state';
 import { Locked, Page, Pill, Spec } from '../ui';
+import { PackUtility } from './PackUtility';
 
 export default function EngineerShowcase() {
   return (
@@ -21,12 +22,14 @@ export default function EngineerShowcase() {
         <NavLink to="/engineer/review">Technical review</NavLink>
         <NavLink to="/engineer/authorize">Release authorization</NavLink>
         <NavLink to="/engineer/audit">Audit</NavLink>
+        <NavLink to="/engineer/pack">Artist pack</NavLink>
       </nav>
       <Routes>
         <Route index element={<Processing />} />
         <Route path="review" element={<Review />} />
         <Route path="authorize" element={<Authorize />} />
         <Route path="audit" element={<Audit />} />
+        <Route path="pack" element={<PackUtility />} />
       </Routes>
     </div>
   );
@@ -51,7 +54,7 @@ function Processing() {
   const { state } = useShowcase();
   const g = gates(state);
   const [mode, setMode] = useState<'live' | 'manual'>(() => (loadEngineSettings().endpoint ? 'live' : 'manual'));
-  if (!g.masterOk) return <Page eyebrow="Step 3 · Engineering" title="VinylCode processing"><Locked>Waiting for the artist's master (step 2).</Locked></Page>;
+  if (!g.masterOk) return <Page eyebrow="Step 3 · Engineering" title="VinylCode processing"><Locked>Waiting for the artist to upload a master and confirm their details.</Locked></Page>;
   return (
     <Page eyebrow="Step 3 · Engineering" title="VinylCode processing" lede="The original master goes to the private VinylCode engine; the finished render and the engine's measurements come back. Nothing is processed in this application.">
       <section className="v3-card"><MasterSummary /></section>

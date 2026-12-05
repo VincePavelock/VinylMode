@@ -188,6 +188,7 @@ export function gates(s: ShowcaseState) {
   const authorized = artistOk && !!s.edition && s.authorization?.presentationHash === hash;
   return {
     recognised: !!s.pack,
+    uploaded: !!s.master,
     rightsOk,
     masterOk: rightsOk && !!s.master,
     rendered: !!s.render,

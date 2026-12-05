@@ -190,8 +190,10 @@ First Press records, collectors or notifications into the product.
 
 **VinylMode 3.0 private demonstration (founder-approved, 2026-12-05):** `src/showcase/`
 (`npm run showcase`) runs the Artist → Engineering → Fan journey with real audio,
-artwork and artist metadata **loaded at run time from the founders' Macs** (artist
-pack, IndexedDB). Artist assets, confidential artist information, engine credentials
+artwork and artist metadata **loaded at run time from the founders' Macs** (IndexedDB).
+Artists start by uploading a master (3.0.1); VinylMode reads embedded metadata and
+builds the artist record itself. Artists are never asked for JSON, manifests or
+folders; the artist pack is an optional Engineering import/export utility. Artist assets, confidential artist information, engine credentials
 and processing configuration are never committed; the repository holds only code and
 placeholder-free contracts. Brand 3.0: contemporary ink-and-paper with **Ruby Red**
 (`--v3-ruby` #9B111E) as the corporate signature and the artist-audition reference

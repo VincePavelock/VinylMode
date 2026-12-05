@@ -1,11 +1,10 @@
 import { Suspense, lazy, useState, type ComponentType } from 'react';
-import { Link, NavLink, Outlet, RouterProvider, createHashRouter, useLocation, type RouteObject } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, RouterProvider, createHashRouter, useLocation, type RouteObject } from 'react-router-dom';
 import { Disc } from '../components/Disc';
 import { DEFAULT_PRYSM, RUBY_REFERENCE_DISC } from '../models/edition';
 import { Audition } from './artist/Audition';
 import { Edition } from './artist/Edition';
-import { Master } from './artist/Master';
-import { Recognise } from './artist/Recognise';
+import { Onboarding } from './artist/Onboarding';
 import { Status } from './artist/Status';
 import { Fan } from './fan/Fan';
 import { ShowcaseProvider, gates, useShowcase } from './state';
@@ -55,14 +54,14 @@ function Shell() {
           </button>
         </div>
       </header>
-      {state.pack && env !== 'home' && <JourneyRail engineer={ENGINEER} />}
+      {(state.pack || state.master) && env !== 'home' && <JourneyRail engineer={ENGINEER} />}
       <main id="main" className="v3-main">
         <Suspense fallback={<p className="v3-muted">Loading…</p>}>
           <Outlet />
         </Suspense>
       </main>
       <footer className="v3-foot">
-        VinylMode 3.0 · private demonstration on this Mac · artist files never leave this browser except to the configured VinylCode engine
+        VinylMode 3.0.1 · private demonstration on this Mac · artist files never leave this browser except to the configured VinylCode engine
       </footer>
     </div>
   );
@@ -76,11 +75,11 @@ function Home() {
     <div className="v3-home">
       <section className="v3-home__hero">
         <div className="v3-home__text">
-          <p className="v3-eyebrow">VinylMode 3.0</p>
+          <p className="v3-eyebrow">VinylMode 3.0.1</p>
           <h1>The record, reimagined for the way you listen now.</h1>
-          <p className="v3-lede">Bring in a genuine master, hear it through VinylCode, approve how it sounds and looks, and put a numbered record into a listener's hands.</p>
+          <p className="v3-lede">Upload a genuine master, hear it through VinylCode, approve how it sounds and looks, and put a numbered record into a listener's hands.</p>
           <div className="v3-actions">
-            <Link className="v3-btn v3-btn--primary" to={next?.to ?? '/fan/play'}>{state.pack ? `Continue: ${next ? `${next.n}. ${next.label}` : 'play the record'}` : 'Start with the artist'}</Link>
+            <Link className="v3-btn v3-btn--primary" to={next?.to ?? '/fan/play'}>{state.pack || state.master ? `Continue: ${next ? `${next.n}. ${next.label}` : 'play the record'}` : 'Upload a master'}</Link>
             {state.pack && <Link className="v3-btn" to="/fan">Fan view</Link>}
           </div>
         </div>
@@ -117,8 +116,9 @@ function NotFound() {
 function routes(): RouteObject[] {
   const children: RouteObject[] = [
     { index: true, element: <Home /> },
-    { path: 'artist', element: <Recognise /> },
-    { path: 'artist/master', element: <Master /> },
+    { path: 'artist', element: <Onboarding /> },
+    { path: 'artist/details', element: <Onboarding /> },
+    { path: 'artist/master', element: <Navigate to="/artist" replace /> },
     { path: 'artist/status', element: <Status /> },
     { path: 'artist/audition', element: <Audition /> },
     { path: 'artist/edition', element: <Edition /> },

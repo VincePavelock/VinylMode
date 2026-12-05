@@ -27,6 +27,8 @@ export interface DemonstrationPlan {
   basedOnReleaseId?: string;
   /** File name of the master inside the pack folder, if supplied there. */
   masterRef?: string;
+  /** An existing release link the artist gave us. Kept for reference; never fetched. */
+  link?: string;
 }
 
 export interface ArtistPack {
@@ -162,6 +164,77 @@ export function parsePack(json: unknown): ArtistPack {
       artworkRef: str(d.artwork),
       basedOnReleaseId: str(d.basedOn),
       masterRef: str(d.master),
+      link: str(d.link),
+    },
+  };
+}
+
+/** The pack as an artist.json document (Engineering export). Inverse of parsePack. */
+export function packToJson(pack: ArtistPack): unknown {
+  return {
+    schema: PACK_SCHEMA,
+    artist: { id: pack.artist.id, name: pack.artist.name, bio: pack.artist.bio, hometown: pack.artist.hometown, genres: pack.artist.genres, photo: pack.artist.photoRef },
+    authority: pack.authority,
+    recordings: pack.recordings,
+    catalog: pack.catalog.map((r) => ({
+      id: r.id, title: r.title, year: r.year, format: r.format, artwork: r.artworkRef, label: r.label, upc: r.upc,
+      recordings: r.recordingIds,
+      physicalEditions: r.physicalEditions.map((e) => ({ name: e.name, size: e.appearance.size, rpm: e.appearance.rpm, material: e.appearance.material, notes: e.notes })),
+    })),
+    demonstration: {
+      recording: pack.demonstration.recordingId, title: pack.demonstration.releaseTitle, format: pack.demonstration.format,
+      artwork: pack.demonstration.artworkRef, basedOn: pack.demonstration.basedOnReleaseId, master: pack.demonstration.masterRef, link: pack.demonstration.link,
+    },
+  };
+}
+
+export interface OnboardingDetails {
+  artistName: string;
+  title: string;
+  isrc?: string;
+  releaseTitle: string;
+  format: PhysicalFormat;
+  year?: number;
+  link?: string;
+  artworkRef?: string;
+  masterFileName: string;
+  durationSec?: number;
+  rights: RightsAttestation;
+  /** A known physical edition of an existing release this recording appeared on. */
+  existing?: { releaseTitle: string; format: PhysicalFormat; editionName: string; material: DiscMaterial };
+}
+
+function slug(s: string) {
+  return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
+}
+
+/** Builds the structured artist record from what the artist entered or confirmed. */
+export function buildPack(d: OnboardingDetails): ArtistPack {
+  const recordingId = 'recording-1';
+  const catalog: CatalogRelease[] = d.existing
+    ? [{
+        id: 'existing-release',
+        title: d.existing.releaseTitle,
+        format: d.existing.format,
+        artworkRef: d.artworkRef,
+        recordingIds: [recordingId],
+        physicalEditions: [{ name: d.existing.editionName, appearance: { size: d.existing.format === 'single' ? 7 : d.existing.format === 'ep' ? 10 : 12, rpm: d.existing.format === 'single' ? 45 : 33, material: d.existing.material } }],
+      }]
+    : [];
+  return {
+    schema: PACK_SCHEMA,
+    artist: { id: slug(d.artistName), name: d.artistName.trim() },
+    authority: d.rights,
+    recordings: [{ id: recordingId, title: d.title.trim(), isrc: d.isrc?.trim() || undefined, durationSec: d.durationSec }],
+    catalog,
+    demonstration: {
+      recordingId,
+      releaseTitle: d.releaseTitle.trim() || d.title.trim(),
+      format: d.format,
+      artworkRef: d.artworkRef,
+      basedOnReleaseId: d.existing ? 'existing-release' : undefined,
+      masterRef: d.masterFileName,
+      link: d.link,
     },
   };
 }
