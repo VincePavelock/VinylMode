@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist-demo/
 *.tsbuildinfo
 node_modules/.tmp/
 

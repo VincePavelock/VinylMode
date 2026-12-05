@@ -7,7 +7,7 @@ A new session should read, in order: `CLAUDE.md` → this file →
 ## Current position
 
 - **Branch:** `claude/intelligent-bell-c7g0kt` (also the GitHub default branch until `main` exists).
-- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling).
+- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`).
 - **Next:** Build 02A (Artist backend). **Do not start until the founders approve.**
 
 ## High priority — founders
@@ -40,6 +40,7 @@ A new session should read, in order: `CLAUDE.md` → this file →
 - [ ] D12 Notification attribution window (02C)
 - [ ] D13 Analytics minimum cohort and fan-identity consent (02C)
 - [ ] Founders' visual review of Build 01.5 screenshots / preview
+- [ ] Founders explore the interactive prototype (`npm run demo`) and record creative decisions
 
 ## Engineering follow-ups
 
@@ -56,4 +57,5 @@ A new session should read, in order: `CLAUDE.md` → this file →
 | Addenda 001 + 002 | Complete (foundations) | `1ce23ea` |
 | Security audit doc | Complete | `bc880d4` |
 | 01.5 Visual review & preview tooling | Complete, awaiting founder review | see `git log` |
+| Interactive prototype | Complete, awaiting founder review | see `git log` |
 | 02A Artist backend | Not started — awaiting approval | — |

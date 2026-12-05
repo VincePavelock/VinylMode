@@ -36,6 +36,13 @@ describe('guardrails', () => {
     expect(hits.map((f) => relative(ROOT, f))).toEqual([]);
   });
 
+  it('keeps the interactive prototype isolated in src/demo', () => {
+    // Only the entry point may reference the demo, and only behind the VITE_DEMO flag.
+    const outside = files.filter((f) => !relative(ROOT, f).startsWith(join('src', 'demo')) && /from ['"].*\/demo\/|import\(['"].*\/demo\//.test(readFileSync(f, 'utf8')));
+    expect(outside.map((f) => relative(ROOT, f))).toEqual([join('src', 'main.tsx')]);
+    expect(readFileSync(join(ROOT, 'src', 'main.tsx'), 'utf8')).toMatch(/import\.meta\.env\.VITE_DEMO === 'true'/);
+  });
+
   it('contains no private keys or service-account credentials', () => {
     const banned = /(-----BEGIN [A-Z ]*PRIVATE KEY-----|"type":\s*"service_account"|AIza[0-9A-Za-z_-]{35})/;
     const hits = files.filter((f) => banned.test(readFileSync(f, 'utf8')));

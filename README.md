@@ -17,6 +17,14 @@ copy `.env.example` to `.env.local` and fill in the web app config from the Fire
 console. To use local emulators instead, set `VITE_USE_FIREBASE_EMULATORS=true` and run
 `firebase emulators:start` (requires the Firebase CLI and Java).
 
+## Interactive prototype
+
+```bash
+npm run demo         # fully populated demo with fictional data → http://localhost:5173
+```
+
+See [`docs/DEMO.md`](docs/DEMO.md).
+
 ## Checks
 
 ```bash

@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-05. MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
+Last updated: 2026-12-05. Interactive prototype, MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
 environment, Artist Intelligence) and Addendum 002 (First Press, ownership-based
 artist connections).
 
@@ -24,7 +24,8 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 | Permission helpers | `src/lib/permissions.ts`, unit-tested |
 | Publication gate | `isClearedForPublication()` enforces both approvals, the matching presentation and release authorization; unit-tested |
 | Preview tooling | `npm run preview:deploy` — guarded Firebase Hosting preview-channel deploy (refuses `live`, demo project, >30d; verifies no source maps/audio/docs/Engineer code; `noindex`). Dry-run tested; **never deployed** (no project access yet). See `docs/REVIEW.md` |
-| Tests | Vitest (43), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
+| Interactive prototype | `npm run demo` / `demo:engineer` / `build:demo`; Fan, Artist, Analytics and (local-only) Engineer experiences with fictional data. See `docs/DEMO.md` |
+| Tests | Vitest (44), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
 
 ## Foundation (documented and typed, not active)
 
@@ -42,7 +43,13 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 
 ## Simulated
 
-None. There is no placeholder audio and there are no mock releases, artists, engineering
+**Only inside the interactive prototype** (`src/demo/`, `VITE_DEMO=true` builds; see
+`docs/DEMO.md`): fictional artists and releases, generated artwork and music, a demo
+collection, simulated purchases, pre-orders, First Press, notifications, production
+states, approvals and illustrative analytics, all in browser localStorage. The product
+build contains none of it (bundle check + guardrail test).
+
+The product itself has no placeholder audio and no mock releases, artists, engineering
 approvals, analytics, First Press records, collectors, notifications or transactions.
 Rules-test fixtures exist only inside the ephemeral emulator during a test run.
 

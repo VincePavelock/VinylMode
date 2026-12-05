@@ -27,6 +27,11 @@ How the founders review each build. Applies from Build 01.5 onward.
 In any deployed build, `/engineer` shows "not found": Engineer code is compiled out
 (`scripts/check-bundle.mjs` enforces this).
 
+## Interactive prototype
+
+For experiencing the product with fictional data, see [`DEMO.md`](DEMO.md):
+`npm run demo` (or `npm run demo:engineer`).
+
 ## Option A — run locally on a Mac (works today)
 
 Requires Node.js 20+ (nodejs.org installer).

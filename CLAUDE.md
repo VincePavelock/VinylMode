@@ -186,7 +186,16 @@ follows format (7" < 10" < 12"). Artist and Engineer share the brand via
 
 Empty-state copy is approved verbatim in `src/app/copy.ts`. **Never** seed mock
 releases, fake artists, placeholder covers, fictional analytics, engineering approvals,
-First Press records, collectors or notifications.
+First Press records, collectors or notifications into the product.
+
+**Interactive prototype (founder-approved exception):** `src/demo/` holds a fully
+populated demonstration with fictional artists, generated artwork and generated
+music (oscillators only, no audio files, no vinyl processing). It is compiled in only
+when `VITE_DEMO=true` (`npm run demo`, `npm run build:demo`), persists only to
+browser localStorage, never touches Firebase, and is excluded from production builds
+(enforced by `scripts/check-bundle.mjs` and `src/test/guardrails.test.ts`). The
+Engineer demo additionally requires the local engineer flag. Nothing outside
+`src/demo/` may import from it except `src/main.tsx`. See `docs/DEMO.md`.
 
 ## 6. Security requirements
 
@@ -243,6 +252,7 @@ npm run test:rules       # Firestore + Storage rules against local emulators (ne
 npm run build            # includes the Engineer bundle-exclusion check
 npm run dev              # then: npm run smoke
 npm run dev:engineer     # then: ENGINEER=1 node scripts/smoke.mjs http://localhost:5173
+npm run build:demo       # interactive prototype; bundle check excludes Engineer code
 ```
 
 Every rules change needs a rules test. Never skip, disable or weaken a test to get green.
