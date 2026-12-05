@@ -35,3 +35,4 @@ The internal VinylMode Engineer environment exists only in a local preview:
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — three environments, permissions, production workflow, First Press, artist connections, open decisions
 - [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — Firestore schema
 - [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) — what is built vs. proposed
+- [`docs/SECURITY_ADVISORIES.md`](docs/SECURITY_ADVISORIES.md) — dependency audit and recommendations
