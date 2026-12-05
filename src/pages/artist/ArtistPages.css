@@ -1,0 +1,24 @@
+.vm-workflow {
+  list-style: none;
+  margin: 0 0 var(--vm-space-6);
+  padding: 0;
+  border-top: 1px solid var(--vm-line);
+}
+.vm-workflow__step {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--vm-space-4);
+  padding: var(--vm-space-4) 0;
+  border-bottom: 1px solid var(--vm-line);
+}
+.vm-workflow__num {
+  font-family: var(--vm-font-display);
+  font-size: 1.15rem;
+  color: var(--vm-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.vm-workflow__title { font-weight: 600; }
+.vm-workflow__detail { color: var(--vm-text-muted); font-size: var(--vm-text-sm); margin-top: 0.15rem; }
+.vm-upload-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vm-space-4); }
+.vm-upload-cta__note { color: var(--vm-text-muted); font-size: var(--vm-text-sm); }

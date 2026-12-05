@@ -1,0 +1,7 @@
+.vm-page-transition {
+  animation: vm-settle var(--vm-dur) var(--vm-ease) both;
+}
+@keyframes vm-settle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

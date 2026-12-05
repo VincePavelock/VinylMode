@@ -1,0 +1,63 @@
+/*
+ * VinylMode design tokens. Every colour, type and spacing decision lives here.
+ * One accent only (amber). No neon, no glassmorphism, no decorative gradients.
+ */
+:root {
+  /* Room */
+  --vm-bg: #171310;            /* deep warm charcoal, brown undertone */
+  --vm-bg-raised: #1f1915;     /* panels, nav surfaces */
+  --vm-bg-sunken: #120f0c;
+  --vm-line: #2e2620;          /* hairlines */
+  --vm-line-strong: #3d332b;
+
+  /* Text */
+  --vm-text: #f2ede4;          /* warm cream */
+  --vm-text-muted: #a69c8f;    /* warm gray */
+  --vm-text-faint: #756c62;
+
+  /* Accent — restrained amber/gold, the only accent */
+  --vm-accent: #c9973f;
+  --vm-accent-hover: #d8a952;
+  --vm-accent-ink: #1a130b;    /* text on accent */
+
+  /* Walnut */
+  --vm-walnut-top: #6f4a30;    /* top surface catches the light */
+  --vm-walnut: #5a3a24;        /* body */
+  --vm-walnut-front: #4b2f1c;  /* front edge */
+  --vm-walnut-deep: #2f1d11;   /* end grain, shadows in wood */
+  --vm-wood-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='720' height='160'><filter id='g' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.0035 0.19' numOctaves='4' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.13  0 0 0 0 0.07  0 0 0 0 0.035  0 0 0 1.7 -0.5'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --vm-wood-figure: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='160'><filter id='f' x='0' y='0'><feTurbulence type='turbulence' baseFrequency='0.0018 0.035' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.92  0 0 0 0 0.7  0 0 0 0 0.45  0 0 0 0.55 -0.12'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+
+  /* Type */
+  --vm-font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --vm-font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --vm-text-xs: 0.75rem;
+  --vm-text-sm: 0.875rem;
+  --vm-text-md: 1rem;
+  --vm-text-lg: 1.125rem;
+  --vm-display-sm: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --vm-display-md: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --vm-display-lg: clamp(2.5rem, 1.7rem + 3.4vw, 4.25rem);
+
+  /* Space & shape */
+  --vm-space-1: 0.25rem;
+  --vm-space-2: 0.5rem;
+  --vm-space-3: 0.75rem;
+  --vm-space-4: 1rem;
+  --vm-space-5: 1.5rem;
+  --vm-space-6: 2rem;
+  --vm-space-7: 3rem;
+  --vm-space-8: 4.5rem;
+  --vm-radius-sm: 3px;
+  --vm-radius: 6px;
+  --vm-content-max: 1180px;
+
+  /* Layout */
+  --vm-header-h: 72px;
+  --vm-bottom-nav-h: 64px;
+
+  /* Motion */
+  --vm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --vm-dur: 280ms;
+}

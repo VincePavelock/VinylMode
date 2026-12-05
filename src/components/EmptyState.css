@@ -1,0 +1,19 @@
+.vm-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vm-space-5);
+}
+.vm-empty--center { align-items: center; text-align: center; }
+.vm-empty--start { align-items: flex-start; text-align: left; }
+.vm-empty__object { width: 100%; }
+.vm-empty__message {
+  font-family: var(--vm-font-display);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  font-style: italic;
+  font-variation-settings: 'opsz' 30;
+  color: var(--vm-text);
+  max-width: 34rem;
+  text-wrap: balance;
+  line-height: 1.4;
+}
+.vm-empty--center .vm-empty__message { margin-inline: auto; }

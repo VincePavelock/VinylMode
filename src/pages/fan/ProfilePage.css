@@ -1,0 +1,36 @@
+.vm-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 var(--vm-space-6);
+  border-block: 1px solid var(--vm-line);
+}
+.vm-profile__stat {
+  padding: var(--vm-space-5) var(--vm-space-4);
+  border-left: 1px solid var(--vm-line);
+}
+.vm-profile__stat:first-child { border-left: 0; padding-left: 0; }
+.vm-profile__stat dt {
+  font-size: var(--vm-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vm-text-muted);
+}
+.vm-profile__stat dd {
+  margin: 0.35rem 0 0;
+  font-family: var(--vm-font-display);
+  font-size: var(--vm-display-sm);
+  color: var(--vm-text-faint);
+}
+.vm-profile__settings {
+  margin-top: var(--vm-space-8);
+  padding-top: var(--vm-space-6);
+  border-top: 1px solid var(--vm-line);
+  display: grid;
+  gap: var(--vm-space-3);
+}
+.vm-profile__note { color: var(--vm-text-muted); font-size: var(--vm-text-sm); }
+@media (max-width: 520px) {
+  .vm-profile__stat { padding-inline: 0.75rem; }
+  .vm-profile__stat dt { letter-spacing: 0.08em; font-size: 0.66rem; }
+}

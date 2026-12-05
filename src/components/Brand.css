@@ -1,0 +1,28 @@
+.vm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--vm-text);
+}
+.vm-brand__mark { width: 28px; height: 28px; flex: none; }
+.vm-brand__name {
+  font-family: var(--vm-font-display);
+  font-size: 1.45rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 48;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.vm-brand__mode { font-style: italic; font-weight: 400; color: var(--vm-text); }
+.vm-brand__product {
+  font-family: var(--vm-font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vm-accent);
+  border: 1px solid color-mix(in srgb, var(--vm-accent) 45%, transparent);
+  border-radius: var(--vm-radius-sm);
+  padding: 0.2rem 0.4rem 0.15rem;
+}

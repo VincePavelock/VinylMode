@@ -1,0 +1,26 @@
+.vm-eyebrow {
+  font-family: var(--vm-font-ui);
+  font-size: var(--vm-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vm-text-muted);
+}
+.vm-display {
+  font-family: var(--vm-font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  color: var(--vm-text);
+  text-wrap: balance;
+}
+.vm-display--lg { font-size: var(--vm-display-lg); font-variation-settings: 'opsz' 144; }
+.vm-display--md { font-size: var(--vm-display-md); font-variation-settings: 'opsz' 96; }
+.vm-display--sm { font-size: var(--vm-display-sm); font-variation-settings: 'opsz' 36; line-height: 1.15; }
+.vm-display em { font-style: italic; }
+.vm-lede {
+  font-size: var(--vm-text-lg);
+  color: var(--vm-text-muted);
+  max-width: 38rem;
+  text-wrap: pretty;
+}

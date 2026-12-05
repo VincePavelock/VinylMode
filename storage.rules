@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// VinylMode — Cloud Storage security rules (Build 01 foundation).
+//
+// Layout
+//   masters/{artistId}/{releaseId}/{file}     original digital masters — PRIVATE
+//   renders/{releaseId}/{assetId}/{file}      processed audio — never public;
+//                                             delivered via server-issued signed URLs
+//   artwork/{releaseId}/{file}                published cover / sleeve art — public read
+//   avatars/{userId}/{file}                   user avatars
+//
+// Original masters are never readable by any client, including the artist who
+// uploaded them. Only trusted server code (Admin SDK / Cloud Run) reads them.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function actsFor(artistId) {
+      return signedIn() && request.auth.token.artist == true
+        && artistId in request.auth.token.get('artistIds', []);
+    }
+    function isAudio() {
+      return request.resource.contentType.matches('audio/(wav|x-wav|wave|aiff|x-aiff|flac|x-flac)');
+    }
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Original masters: upload-only for the owning artist; no client reads, ever.
+    // Upload is enabled here as a foundation; the ingestion UI arrives in Build 02.
+    match /masters/{artistId}/{releaseId}/{fileName} {
+      allow read: if false;
+      allow create: if actsFor(artistId)
+        && isAudio()
+        && request.resource.size < 2 * 1024 * 1024 * 1024;  // 2 GB ceiling
+      allow update, delete: if false;
+    }
+
+    // Processed renders: written by the processing service only; streamed via signed URLs.
+    match /renders/{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Artwork: public read; writes by the server pipeline only in Build 01.
+    match /artwork/{releaseId}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == userId
+        && isImage() && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

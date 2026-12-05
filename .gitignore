@@ -1,0 +1,40 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+node_modules/.tmp/
+
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccount*.json
+*-service-account*.json
+credentials*.json
+
+# Firebase local state
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+storage-debug.log*
+ui-debug.log*
+emulator-data/
+
+# Private audio / engine material must never enter this repository
+*.wav
+*.aif
+*.aiff
+*.flac
+*.vynl
+impulse-responses/
+engine/
+dsp/
+
+# Tooling
+.DS_Store
+*.log
+coverage/
+test-results/
+screenshots/

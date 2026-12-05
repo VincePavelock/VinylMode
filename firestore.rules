@@ -1,0 +1,146 @@
+rules_version = '2';
+
+// VinylMode — Firestore security rules (Build 01 foundation).
+//
+// Principles
+//  * Deny by default. Every collection is listed explicitly.
+//  * Roles (artist, admin) come ONLY from Firebase Auth custom claims, which
+//    are set server-side (Admin SDK). A user can never grant themselves a role:
+//    the `role` field on /users is display-only and cannot be written by clients.
+//  * Ownership, copies, sales, entitlements, processing jobs, engine versions,
+//    approvals and redemptions are server-authoritative: clients may read what
+//    concerns them but may never write them. Writes happen through trusted
+//    backend code (Cloud Functions / Cloud Run with the Admin SDK), which
+//    bypasses these rules.
+//  * Original masters are never readable by clients (see storage.rules).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isArtist() { return signedIn() && request.auth.token.artist == true; }
+    function isSelf(userId) { return signedIn() && uid() == userId; }
+    // Artist profiles a signed-in user may act for, via custom claim `artistIds` (list).
+    function actsFor(artistId) {
+      return isArtist() && artistId in request.auth.token.get('artistIds', []);
+    }
+    function unchanged(field) {
+      return !(field in request.resource.data) && !(field in resource.data)
+        || (field in request.resource.data && field in resource.data
+            && request.resource.data[field] == resource.data[field]);
+    }
+
+    // ---------- users ----------
+    // A user may create and edit their own profile document, but may not set
+    // `role` to anything other than "fan", nor change it afterwards.
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isAdmin();
+      allow create: if isSelf(userId)
+        && request.resource.data.role == 'fan'
+        && request.resource.data.keys().hasOnly(
+             ['displayName', 'email', 'role', 'createdAt', 'updatedAt', 'avatarUrl', 'preferences']);
+      allow update: if isSelf(userId)
+        && unchanged('role')
+        && unchanged('createdAt')
+        && request.resource.data.keys().hasOnly(
+             ['displayName', 'email', 'role', 'createdAt', 'updatedAt', 'avatarUrl', 'preferences']);
+      allow delete: if false;
+
+      // Private sub-collections owned by the user.
+      match /wishlistItems/{itemId} {
+        allow read, delete: if isSelf(userId);
+        allow create: if isSelf(userId)
+          && request.resource.data.keys().hasOnly(['releaseId', 'createdAt']);
+        allow update: if false;
+      }
+      // Listening events are written by the server (playback service) only.
+      match /listeningEvents/{eventId} {
+        allow read: if isSelf(userId) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // ---------- artist profiles ----------
+    // Public read. Creation/approval of artist accounts is an admin/server task.
+    match /artistProfiles/{artistId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if actsFor(artistId)
+        && unchanged('verified') && unchanged('ownerUids') && unchanged('createdAt');
+    }
+
+    // ---------- catalogue ----------
+    // Published releases are public. Drafts are visible to their artist and admins.
+    // Client writes are disabled in Build 01; the artist backend (Build 02) will
+    // decide which draft fields an artist may edit directly.
+    match /releases/{releaseId} {
+      allow read: if resource.data.status == 'published'
+        || actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /variants/{variantId} {
+      allow read: if true;   // variant metadata only; no audio references
+      allow write: if false;
+    }
+    match /recordings/{recordingId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- private production pipeline ----------
+    match /originalMasters/{masterId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /audioAssets/{assetId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /processingJobs/{jobId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /adaptiveProfiles/{profileId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /engineVersions/{versionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    // Artist approval is recorded server-side after an authenticated approval call,
+    // so the record cannot be forged by a client.
+    match /artistApprovals/{approvalId} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- ownership & commerce (server-authoritative) ----------
+    match /copies/{copyId} {
+      allow read: if (signedIn() && resource.data.ownerId == uid()) || isAdmin();
+      allow write: if false;
+    }
+    match /entitlements/{entitlementId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || isAdmin();
+      allow write: if false;
+    }
+    match /preOrders/{preOrderId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || isAdmin();
+      allow write: if false;
+    }
+    match /sales/{saleId} {
+      allow read: if (signedIn() && resource.data.buyerId == uid())
+        || actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /redemptions/{redemptionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Anything not matched above is denied.
+  }
+}

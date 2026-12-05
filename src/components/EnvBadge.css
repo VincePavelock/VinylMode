@@ -1,0 +1,8 @@
+.vm-env-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vm-text-faint);
+  white-space: nowrap;
+}
