@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "VinylMode commercial platform — Fan and Artist web application",
+  "description": "VinylMode commercial platform \u2014 Fan and Artist web application",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/check-bundle.mjs",
@@ -17,7 +17,8 @@
     "preview:deploy": "node scripts/preview-deploy.mjs",
     "demo": "VITE_DEMO=true vite",
     "demo:engineer": "VITE_DEMO=true VITE_ENABLE_ENGINEER_PREVIEW=true vite",
-    "build:demo": "tsc -b && VITE_DEMO=true vite build --base ./ --outDir dist-demo && node scripts/check-bundle.mjs --demo"
+    "build:demo": "tsc -b && VITE_DEMO=true vite build --base ./ --outDir dist-demo && node scripts/check-bundle.mjs --demo",
+    "showcase": "VITE_SHOWCASE=true VITE_ENABLE_ENGINEER_PREVIEW=true vite"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

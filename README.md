@@ -25,6 +25,14 @@ npm run demo         # fully populated demo with fictional data → http://local
 
 See [`docs/DEMO.md`](docs/DEMO.md).
 
+## VinylMode 3.0 private demonstration
+
+```bash
+npm run showcase     # real artist files loaded from your Mac → http://localhost:5173
+```
+
+See [`docs/SHOWCASE.md`](docs/SHOWCASE.md). Never deployed.
+
 ## Checks
 
 ```bash

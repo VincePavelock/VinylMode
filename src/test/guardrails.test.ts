@@ -43,6 +43,20 @@ describe('guardrails', () => {
     expect(readFileSync(join(ROOT, 'src', 'main.tsx'), 'utf8')).toMatch(/import\.meta\.env\.VITE_DEMO === 'true'/);
   });
 
+  it('keeps the VinylMode 3.0 private demonstration isolated in src/showcase', () => {
+    const outside = files.filter((f) => !relative(ROOT, f).startsWith(join('src', 'showcase')) && /from ['"].*\/showcase\/|import\(['"].*\/showcase\//.test(readFileSync(f, 'utf8')));
+    expect(outside.map((f) => relative(ROOT, f))).toEqual([join('src', 'main.tsx')]);
+    expect(readFileSync(join(ROOT, 'src', 'main.tsx'), 'utf8')).toMatch(/import\.meta\.env\.VITE_SHOWCASE === 'true'/);
+    // The Engineering environment inside it is local-only.
+    const app = readFileSync(join(ROOT, 'src', 'showcase', 'ShowcaseApp.tsx'), 'utf8');
+    expect(app).toMatch(/import\.meta\.env\.DEV && import\.meta\.env\.VITE_ENABLE_ENGINEER_PREVIEW === 'true'\s*\?\s*lazy\(\(\) => import\('\.\/engineer\/EngineerShowcase'\)\)/);
+  });
+
+  it('never commits artist packs or real artist assets', () => {
+    const pack = files.filter((f) => /artist\.json$|\.(jpe?g|png|tiff?|heic|webp)$/i.test(f) && !/favicon/.test(f));
+    expect(pack.map((f) => relative(ROOT, f))).toEqual([]);
+  });
+
   it('contains no private keys or service-account credentials', () => {
     const banned = /(-----BEGIN [A-Z ]*PRIVATE KEY-----|"type":\s*"service_account"|AIza[0-9A-Za-z_-]{35})/;
     const hits = files.filter((f) => banned.test(readFileSync(f, 'utf8')));

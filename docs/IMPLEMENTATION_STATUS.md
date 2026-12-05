@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-05. Interactive prototype, MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
+Last updated: 2026-12-05. VinylMode 3.0 private demonstration, interactive prototype, MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
 environment, Artist Intelligence) and Addendum 002 (First Press, ownership-based
 artist connections).
 
@@ -24,8 +24,10 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 | Permission helpers | `src/lib/permissions.ts`, unit-tested |
 | Publication gate | `isClearedForPublication()` enforces both approvals, the matching presentation and release authorization; unit-tested |
 | Preview tooling | `npm run preview:deploy` — guarded Firebase Hosting preview-channel deploy (refuses `live`, demo project, >30d; verifies no source maps/audio/docs/Engineer code; `noindex`). Dry-run tested; **never deployed** (no project access yet). See `docs/REVIEW.md` |
+| VinylMode 3.0 private demonstration | `npm run showcase`: artist pack recognition, rights confirmation, real master (fingerprinted), live engine gateway client **and** manual transfer, technical review with synchronised loudness-matched A/B, Ruby Red 30-second audition, independent approvals bound to a presentation hash, authentic-edition recommendation and PRYSM Edition Studio, release authorization, invited-listener acquisition and playback. Local only. See `docs/SHOWCASE.md` |
+| Shared record renderer & models | `Disc` (7/10/12-inch, 33⅓/45/78 RPM, PRYSM, solid, translucent, marble, splatter, split), `models/edition.ts`, `models/engine.ts`, `models/catalogIntelligence.ts` |
 | Interactive prototype | `npm run demo` / `demo:engineer` / `build:demo`; Fan, Artist, Analytics and (local-only) Engineer experiences with fictional data. See `docs/DEMO.md` |
-| Tests | Vitest (44), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
+| Tests | Vitest (52), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
 
 ## Foundation (documented and typed, not active)
 

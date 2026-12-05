@@ -5,3 +5,5 @@ export * from './production';
 export * from './ownership';
 export * from './events';
 export * from './collections';
+export * from './edition';
+export * from './engine';

@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_ENV?: string;
   readonly VITE_USE_FIREBASE_EMULATORS?: string;
   readonly VITE_ENABLE_ENGINEER_PREVIEW?: string;
+  readonly VITE_DEMO?: string;
+  readonly VITE_SHOWCASE?: string;
 }
 
 interface ImportMeta {

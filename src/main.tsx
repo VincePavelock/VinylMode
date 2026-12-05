@@ -10,6 +10,9 @@ import './styles/global.css';
 // scripts/check-bundle.mjs verifies this.
 if (import.meta.env.VITE_DEMO === 'true') {
   void import('./demo/main').then((m) => m.mountDemo());
+} else if (import.meta.env.VITE_SHOWCASE === 'true') {
+  // VinylMode 3.0 private demonstration: real artist files loaded locally at run time.
+  void import('./showcase/main').then((m) => m.mountShowcase());
 } else {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

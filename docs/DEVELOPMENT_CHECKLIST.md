@@ -7,8 +7,8 @@ A new session should read, in order: `CLAUDE.md` → this file →
 ## Current position
 
 - **Branch:** `claude/intelligent-bell-c7g0kt` (also the GitHub default branch until `main` exists).
-- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`).
-- **Next:** Build 02A (Artist backend). **Do not start until the founders approve.**
+- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`), VinylMode 3.0 private demonstration (`docs/SHOWCASE.md`).
+- **Next:** founders run the 3.0 demonstration with Devin's real pack; then Build 02A (Artist backend). **Do not start until the founders approve.**
 
 ## High priority — founders
 
@@ -42,6 +42,13 @@ A new session should read, in order: `CLAUDE.md` → this file →
 - [ ] Founders' visual review of Build 01.5 screenshots / preview
 - [ ] Founders explore the interactive prototype (`npm run demo`) and record creative decisions
 
+## VinylMode 3.0 — founders / engine track
+
+- [ ] Prepare Devin's artist pack on a Mac, outside the repository (`docs/SHOWCASE.md`).
+- [ ] Confirm the R&D master is the authorised master (verification is yours; the app only fingerprints it).
+- [ ] Provide a VinylCode gateway implementing `docs/ENGINE_INTERFACE.md` (CORS for localhost), or export render + manifest for manual transfer.
+- [ ] Production: server-side identity/rights verification and Storage-backed assets (02A) before any real data leaves a Mac.
+
 ## Engineering follow-ups
 
 - [ ] Optional: pin `@grpc/grpc-js` ^1.14.7 via npm `overrides` (see `docs/SECURITY_ADVISORIES.md`). Needs approval.
@@ -58,4 +65,5 @@ A new session should read, in order: `CLAUDE.md` → this file →
 | Security audit doc | Complete | `bc880d4` |
 | 01.5 Visual review & preview tooling | Complete, awaiting founder review | see `git log` |
 | Interactive prototype | Complete, awaiting founder review | see `git log` |
+| 3.0 Private demonstration | Complete, awaiting founder review | see `git log` |
 | 02A Artist backend | Not started — awaiting approval | — |

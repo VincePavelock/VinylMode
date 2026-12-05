@@ -192,6 +192,13 @@ Resolved in this update:
    it to authenticated staff in production needs a deployment decision (below).
 9. The Artist sidebar was generalised into `ConsoleLayout`, shared by Artist and Engineer.
 
+## 8a. VinylMode 3.0 additions
+
+- **Engine boundary:** `models/engine.ts` defines the VinylCode gateway contract (`docs/ENGINE_INTERFACE.md`): live (`HttpEngineConnection`) or manual transfer, both recorded as `EngineConnectivity`. The engine measures loudness and chooses the audition; the app only verifies hashes and plays files.
+- **Presentation hash** = SHA-256 over master hash, render hash, engine version, profile handles and audition window; engineering and artist approvals and the release authorization bind to it (maps to `Production.presentationHash`).
+- **Editions:** `DiscAppearance` (size, rpm, material) maps onto `ReleaseVariant` (to be added as `ReleaseVariant.disc` in 02A). `EditionOrigin` keeps authentic physical editions ahead of suggestions; suggestions never reach fans.
+- **Catalog Intelligence:** `CatalogProvider` with declared authority; today only the artist-supplied local pack. Licensed sources can implement the same interface later.
+
 ## 9. Open decisions (owners: Devin / Vincent)
 
 | # | Decision | Needed by |

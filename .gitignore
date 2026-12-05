@@ -39,3 +39,8 @@ dsp/
 coverage/
 test-results/
 screenshots/
+
+# VinylMode 3.0: real artist packs, masters, renders and artwork stay on the founders' Macs
+artist-packs/
+artist.json
+*.vynl.json

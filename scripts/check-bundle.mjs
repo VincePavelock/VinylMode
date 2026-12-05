@@ -1,6 +1,7 @@
 /**
  * Bundle checks, run after every build.
- *  - Production build (`dist/`): no Engineer environment code and no interactive-prototype code.
+ *  - Production build (`dist/`): no Engineer environment code, no interactive-prototype code and no
+ *    VinylMode 3.0 private-demonstration (showcase) code.
  *  - Demo build (`--demo`, `dist-demo/`): no Engineer environment code (the Engineer demo is local-only).
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -10,7 +11,8 @@ const demo = process.argv.includes('--demo');
 const dir = join(process.cwd(), demo ? 'dist-demo' : 'dist', 'assets');
 const engineer = ['Production Control', 'EngineerApp', 'EngineerDemo', 'Release Authorization', 'engineering staff only', 'Engine Versions'];
 const prototype = ['Interactive prototype', 'vinylmode-demo-v1', 'Juniper Hale', 'DemoSynth'];
-const markers = demo ? engineer : [...engineer, ...prototype];
+const showcase = ['vinylmode-showcase-v3', 'vinylmode.artist-pack', 'Private demonstration', 'EngineerShowcase'];
+const markers = demo ? [...engineer, ...showcase] : [...engineer, ...prototype, ...showcase];
 const hits = [];
 for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
   const src = readFileSync(join(dir, f), 'utf8');

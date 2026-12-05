@@ -54,7 +54,7 @@ Public launch target: Q3 2027, anchored by Devin Kennedy's album release.
 The VinylMode Technology Platform (vinyl acoustic modelling, Sound & Surface,
 recording-specific adaptive intelligence, material-sensitive DSP — VinylMode 4.5,
 4.6 Experimental, the Digital Master / VinylMode Converter and related work) is
-developed **separately and privately**. The private **VinylMode Core** service on Cloud
+developed **separately and privately** (internally named **VinylCode**). The private **VinylMode Core** service on Cloud
 Run is the sole authority for audio analysis, processing and rendering.
 
 In this repository you must **never**:
@@ -188,6 +188,22 @@ Empty-state copy is approved verbatim in `src/app/copy.ts`. **Never** seed mock
 releases, fake artists, placeholder covers, fictional analytics, engineering approvals,
 First Press records, collectors or notifications into the product.
 
+**VinylMode 3.0 private demonstration (founder-approved, 2026-12-05):** `src/showcase/`
+(`npm run showcase`) runs the Artist → Engineering → Fan journey with real audio,
+artwork and artist metadata **loaded at run time from the founders' Macs** (artist
+pack, IndexedDB). Artist assets, confidential artist information, engine credentials
+and processing configuration are never committed; the repository holds only code and
+placeholder-free contracts. Brand 3.0: contemporary ink-and-paper with **Ruby Red**
+(`--v3-ruby` #9B111E) as the corporate signature and the artist-audition reference
+disc, and authentic artist-approved edition colours in the Fan experience. Shared,
+reusable pieces: `src/components/Disc.tsx` (7/10/12-inch, 33⅓/45/78 RPM, PRYSM and
+other materials; rotation is visual, audio always at true pitch and tempo),
+`src/models/edition.ts`, `src/models/engine.ts` (VinylCode gateway contract,
+`docs/ENGINE_INTERFACE.md`) and `src/models/catalogIntelligence.ts`. Only
+`src/main.tsx` may import the showcase, behind `VITE_SHOWCASE === 'true'`; its
+Engineering environment is compiled in only with DEV + the engineer flag; the
+production bundle check rejects it. Never deploy it. See `docs/SHOWCASE.md`.
+
 **Interactive prototype (founder-approved exception):** `src/demo/` holds a fully
 populated demonstration with fictional artists, generated artwork and generated
 music (oscillators only, no audio files, no vinyl processing). It is compiled in only
@@ -253,6 +269,7 @@ npm run build            # includes the Engineer bundle-exclusion check
 npm run dev              # then: npm run smoke
 npm run dev:engineer     # then: ENGINEER=1 node scripts/smoke.mjs http://localhost:5173
 npm run build:demo       # interactive prototype; bundle check excludes Engineer code
+npm run showcase         # VinylMode 3.0 private demonstration (local only)
 ```
 
 Every rules change needs a rules test. Never skip, disable or weaken a test to get green.
@@ -271,7 +288,8 @@ One build at a time; each is reviewed and approved before the next. **Do not ski
 | Build | Scope |
 |---|---|
 | 01 | Foundation, shell, design system, three-environment architecture, models, rules (done) |
-| **01.5** | Visual review, screenshots, preview-channel tooling, continuity docs ← *awaiting review* |
+| 01.5 | Visual review, screenshots, preview-channel tooling, continuity docs (done) |
+| **3.0** | Private demonstration: rebrand, Ruby Red audition, PRYSM Edition Studio, engine gateway contract, one-recording Artist→Fan journey with real local audio ← *founder-approved; awaiting review*. Does not include full albums, payments or external integrations |
 | 02A | Artist backend: onboarding, metadata, release creation, release timestamps and edition metadata, master ingestion, Core integration |
 | 02B | Engineering Production Control Center: queue, QC, engineering review/approval, claim-based Engineer access |
 | 02C | Artist Intelligence & Analytics: event tracking and real-activity rollups (incl. early-collector, ownership-audience and notification metrics) |
