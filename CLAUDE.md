@@ -4,6 +4,21 @@ Persistent instructions for every Claude Code session in this repository. Read t
 file fully before changing anything. If an instruction here conflicts with a task
 prompt, stop and ask.
 
+## 0. Starting a session
+
+Read in this order, then check `git log` and `git status`:
+`CLAUDE.md` → `docs/DEVELOPMENT_CHECKLIST.md` (current position, next step, owed
+decisions) → `docs/IMPLEMENTATION_STATUS.md` → `docs/ARCHITECTURE.md` →
+`docs/DATA_MODEL.md` → `docs/REVIEW.md` (routes, previews). These documents and the
+committed branch are sufficient to resume; earlier conversations are not needed.
+Do not begin a new build unless the founders have approved it.
+
+**Repository confidentiality:** the GitHub repo is *temporarily public* by founder
+authorization. Until the checklist shows it private, add **no** further confidential
+material: credentials, financial or partner terms, label/partner names,
+unreleased-music details, engine/DSP specifics, Luminate correspondence, private
+artist data or screenshots of the Engineer environment.
+
 Specification sources: Dec 4, 2026 Build Spec; MVP Build 01 directive; Architectural
 Addendum 001 (Engineer environment, Artist Intelligence); Architectural Addendum 002
 (First Press, ownership-based artist connections). The consolidated architecture is in
@@ -194,6 +209,10 @@ First Press records, collectors or notifications.
 - Never commit secrets (.env*, service-account JSON, keys). Never print secrets.
 - Use emulators (`demo-vinylmode`) or the approved dev project. Never touch production
   data. No deployment, permission changes or billable services without explicit approval.
+- **Previews:** only `npm run preview:deploy` (Firebase Hosting preview channel, never
+  `live`, hosting files only, Engineer excluded, `noindex`). Never run `firebase deploy`.
+  Never add automated deployment workflows or Firebase's GitHub integration. Preview
+  URLs are link-public: no real artist data in previews until they are sign-in gated.
 
 ## 7. Industry metadata
 
@@ -241,7 +260,8 @@ One build at a time; each is reviewed and approved before the next. **Do not ski
 
 | Build | Scope |
 |---|---|
-| **01** | Foundation, shell, design system, three-environment architecture, models, rules ← *awaiting review* |
+| 01 | Foundation, shell, design system, three-environment architecture, models, rules (done) |
+| **01.5** | Visual review, screenshots, preview-channel tooling, continuity docs ← *awaiting review* |
 | 02A | Artist backend: onboarding, metadata, release creation, release timestamps and edition metadata, master ingestion, Core integration |
 | 02B | Engineering Production Control Center: queue, QC, engineering review/approval, claim-based Engineer access |
 | 02C | Artist Intelligence & Analytics: event tracking and real-activity rollups (incl. early-collector, ownership-audience and notification metrics) |

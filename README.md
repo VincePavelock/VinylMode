@@ -32,6 +32,8 @@ The internal VinylMode Engineer environment exists only in a local preview:
 
 ## Docs
 
+- [`docs/DEVELOPMENT_CHECKLIST.md`](docs/DEVELOPMENT_CHECKLIST.md) — current position, next steps, owed decisions
+- [`docs/REVIEW.md`](docs/REVIEW.md) — every route, local review and shared preview workflow
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — three environments, permissions, production workflow, First Press, artist connections, open decisions
 - [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — Firestore schema
 - [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) — what is built vs. proposed

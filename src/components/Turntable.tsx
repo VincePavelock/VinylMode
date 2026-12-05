@@ -58,13 +58,13 @@ export function Turntable() {
         <rect x="430" y="236" width="20" height="30" rx="3" fill="#2a2420" stroke="#4a4038" transform="rotate(8 440 250)" />
         <rect x="436" y="258" width="8" height="10" rx="1.5" fill="var(--vm-accent)" transform="rotate(8 440 250)" />
 
-        {/* Speed selector and start/stop — static */}
-        <circle cx="70" cy="300" r="10" fill="#14110f" stroke="#3d332b" />
-        <circle cx="70" cy="300" r="2.5" fill="#756c62" />
-        <rect x="96" y="292" width="34" height="16" rx="3" fill="#14110f" stroke="#3d332b" />
-        <text x="113" y="303.5" textAnchor="middle" fontSize="8" fill="#756c62" fontFamily="Inter Variable, sans-serif" letterSpacing="1">33</text>
-        <rect x="136" y="292" width="34" height="16" rx="3" fill="#14110f" stroke="#3d332b" />
-        <text x="153" y="303.5" textAnchor="middle" fontSize="8" fill="#756c62" fontFamily="Inter Variable, sans-serif" letterSpacing="1">45</text>
+        {/* Speed selector and start/stop — static, in the clear corner right of the platter */}
+        <circle cx="300" cy="300" r="10" fill="#14110f" stroke="#3d332b" />
+        <circle cx="300" cy="300" r="2.5" fill="#756c62" />
+        <rect x="324" y="292" width="34" height="16" rx="3" fill="#14110f" stroke="#3d332b" />
+        <text x="341" y="303.5" textAnchor="middle" fontSize="8" fill="#756c62" fontFamily="Inter Variable, sans-serif" letterSpacing="1">33</text>
+        <rect x="364" y="292" width="34" height="16" rx="3" fill="#14110f" stroke="#3d332b" />
+        <text x="381" y="303.5" textAnchor="middle" fontSize="8" fill="#756c62" fontFamily="Inter Variable, sans-serif" letterSpacing="1">45</text>
       </svg>
     </div>
   );

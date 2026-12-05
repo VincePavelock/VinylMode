@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-05. MVP Build 01, plus Architectural Addendum 001 (Engineer
+Last updated: 2026-12-05. MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
 environment, Artist Intelligence) and Addendum 002 (First Press, ownership-based
 artist connections).
 
@@ -23,6 +23,7 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 | Firestore & Storage security rules | Written and **tested against the local emulator** (`npm run test:rules`, 24 tests). Not deployed |
 | Permission helpers | `src/lib/permissions.ts`, unit-tested |
 | Publication gate | `isClearedForPublication()` enforces both approvals, the matching presentation and release authorization; unit-tested |
+| Preview tooling | `npm run preview:deploy` — guarded Firebase Hosting preview-channel deploy (refuses `live`, demo project, >30d; verifies no source maps/audio/docs/Engineer code; `noindex`). Dry-run tested; **never deployed** (no project access yet). See `docs/REVIEW.md` |
 | Tests | Vitest (43), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
 
 ## Foundation (documented and typed, not active)
@@ -60,8 +61,9 @@ Rules-test fixtures exist only inside the ephemeral emulator during a test run.
 
 | Item | Status |
 |---|---|
-| GitHub repository | `VincePavelock/VinylMode` was empty; work committed locally on branch `claude/intelligent-bell-c7g0kt`, **not pushed** |
+| GitHub repository | `VincePavelock/VinylMode` was empty; branch `claude/intelligent-bell-c7g0kt` pushed (currently GitHub's default branch; no `main` yet) |
 | Firebase project | Not connected from this environment (no CLI login, no web config). Project ID unverified |
 | Firebase CLI | Installed as a dev dependency (`firebase-tools`) for emulators; not logged in |
-| Hosting auto-deploy | Not configured from here |
+| Hosting auto-deploy | None, by design. No GitHub workflows; Firebase GitHub integration must not be enabled |
+| Repository visibility | **Public (temporary, founder-authorised).** High-priority task to make private: `docs/DEVELOPMENT_CHECKLIST.md` |
 | Cloud Run processing service | Separate private track; referenced only through data-model handles |
