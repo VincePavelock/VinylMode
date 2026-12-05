@@ -4,13 +4,17 @@ rules_version = '2';
 //
 // Layout
 //   masters/{artistId}/{releaseId}/{file}     original digital masters — PRIVATE
-//   renders/{releaseId}/{assetId}/{file}      processed audio — never public;
-//                                             delivered via server-issued signed URLs
+//   renders/{productionId}/{assetId}/{file}   processed audio & .vynl packages — never
+//                                             client-readable; delivered via server-issued
+//                                             signed URLs (fans, artist auditions, engineers)
+//   engineering/{productionId}/{file}         QC reports, diagnostics — never client-readable
 //   artwork/{releaseId}/{file}                published cover / sleeve art — public read
 //   avatars/{userId}/{file}                   user avatars
 //
-// Original masters are never readable by any client, including the artist who
-// uploaded them. Only trusted server code (Admin SDK / Cloud Run) reads them.
+// Original masters are never readable by any client — artist, engineer or fan.
+// Only trusted server code (Admin SDK / Cloud Run) reads them; engineers audition
+// through short-lived signed URLs issued after a server-side role check.
+// Masters are immutable: no update or delete from any client.
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -33,6 +37,7 @@ service firebase.storage {
     match /masters/{artistId}/{releaseId}/{fileName} {
       allow read: if false;
       allow create: if actsFor(artistId)
+        && resource == null                                   // never overwrite a master
         && isAudio()
         && request.resource.size < 2 * 1024 * 1024 * 1024;  // 2 GB ceiling
       allow update, delete: if false;
@@ -40,6 +45,10 @@ service firebase.storage {
 
     // Processed renders: written by the processing service only; streamed via signed URLs.
     match /renders/{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /engineering/{allPaths=**} {
       allow read, write: if false;
     }
 

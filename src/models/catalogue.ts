@@ -32,7 +32,9 @@ export interface ReleaseTrack {
   title: string;
   durationSec: number;
   isrc?: ISRC;
-  /** Audio asset references — resolved to signed URLs by the server at play time. */
+  /** The approved Production supplying this track's audio (provenance anchor). */
+  productionId?: Id;
+  /** Streaming asset references — resolved to signed URLs by the server at play time. */
   originalAssetId?: Id;
   vinylModeAssetId?: Id;
   lyrics?: string;
@@ -68,8 +70,8 @@ export interface Release extends Audit {
   label?: string;
   genres?: string[];
   territories: TerritoryRelease[];
-  /** Approval that authorised publication of the VinylMode presentation. */
-  artistApprovalId?: Id;
+  /** Release clearance; requires engineering AND artist approval for every track. */
+  releaseAuthorizationId?: Id;
   publishedAt?: TimestampLike;
 }
 

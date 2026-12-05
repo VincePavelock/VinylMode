@@ -22,11 +22,16 @@ console. To use local emulators instead, set `VITE_USE_FIREBASE_EMULATORS=true` 
 ```bash
 npm run typecheck
 npm test
-npm run build
+npm run test:rules   # security rules against local Firebase emulators (needs Java)
+npm run build        # also verifies no Engineer code is in the production bundle
 npm run smoke        # with the dev server running
 ```
 
+The internal VinylMode Engineer environment exists only in a local preview:
+`npm run dev:engineer`, then open http://localhost:5173/engineer.
+
 ## Docs
 
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — three environments, permissions, production workflow, First Press, artist connections, open decisions
 - [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — Firestore schema
 - [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) — what is built vs. proposed

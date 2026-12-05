@@ -1,9 +1,12 @@
 # Implementation status
 
-Last updated: 2026-12-05 — MVP Build 01 (Foundation, application shell & visual identity).
+Last updated: 2026-12-05. MVP Build 01, plus Architectural Addendum 001 (Engineer
+environment, Artist Intelligence) and Addendum 002 (First Press, ownership-based
+artist connections).
 
-Legend: **Operational** = implemented and tested locally · **Proposed** = designed and
-documented, not active · **Simulated** = stand-in behaviour · **Not implemented** = future build.
+Legend: **Operational** = implemented and tested locally · **Foundation** = designed,
+typed, secured and documented, not active · **Simulated** = stand-in behaviour ·
+**Not implemented** = future build.
 
 ## Operational (local)
 
@@ -12,45 +15,53 @@ documented, not active · **Simulated** = stand-in behaviour · **Not implemente
 | App shell (React + Vite + TS) | Runs locally via `npm run dev`; production build succeeds |
 | Fan routes | `/` Collection (home), `/marketplace`, `/player`, `/profile`; 404 page |
 | Artist routes | `/artist`, `/artist/releases`, `/artist/upload`, `/artist/analytics`, `/artist/commerce`, `/artist/settings` |
-| Navigation | Desktop header; mobile bottom tab bar; artist sidebar (desktop) / section strip (mobile); links between Fan and Artist |
+| Engineer routes (local preview only) | `/engineer`, `/engineer/{queue,reviews,releases,engine,audit}` via `npm run dev:engineer`; compiled out of production builds (verified by `scripts/check-bundle.mjs`) |
+| Navigation | Fan: desktop header and mobile bottom tab bar. Artist/Engineer: shared `ConsoleLayout` (sidebar on desktop, section strip on mobile). Engineer is never linked from Fan or Artist |
 | Design system | Tokens, Fraunces + Inter (self-hosted), Button, Typography, Icons, EmptyState, WoodShelf, RecordCrate, Turntable, page transitions |
 | Empty states | All required copy, verbatim, in `src/app/copy.ts` |
 | Browse the Marketplace | Navigates Collection → Marketplace |
-| Tests | Vitest route/copy tests, repository guardrails; Playwright smoke script (mobile + desktop, zero console errors) |
+| Firestore & Storage security rules | Written and **tested against the local emulator** (`npm run test:rules`, 24 tests). Not deployed |
+| Permission helpers | `src/lib/permissions.ts`, unit-tested |
+| Publication gate | `isClearedForPublication()` enforces both approvals, the matching presentation and release authorization; unit-tested |
+| Tests | Vitest (43), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
 
-## Proposed (documented, not active)
+## Foundation (documented and typed, not active)
 
 | Area | Where |
 |---|---|
-| Firestore schema (all 19 requested entities) | `src/models/`, `docs/DATA_MODEL.md` |
-| Firestore security rules | `firestore.rules` — written, **not yet emulator-tested or deployed** |
-| Storage security rules | `storage.rules` — written, **not yet emulator-tested or deployed** |
-| Firebase Hosting config | `firebase.json` (SPA rewrite, security headers) — not deployed |
+| Shared data model: catalogue, production, ownership, events, analytics, connections | `src/models/`, `docs/DATA_MODEL.md` |
+| Three-environment architecture, permission matrix, production state machine, provenance | `docs/ARCHITECTURE.md` |
+| Engineering roles (`qc_reviewer`, `engineer`, `production_manager`) | `src/models/identity.ts`, rules |
+| Artist Intelligence: event families and rollup model | `src/models/events.ts`; Artist Analytics page lists areas, shows no figures |
+| First Press: copy mark, purchaser sequence, policy version | `src/models/ownership.ts`, rules |
+| Ownership-based connections, mutes, consent, deduplicated notifications | `src/models/ownership.ts`, rules |
+| Firebase Hosting config | `firebase.json` (SPA rewrite, security headers), not deployed |
 | Environment separation | `.env.example`, `VITE_APP_ENV`, emulator switch, `.firebaserc` defaults to `demo-vinylmode` (cannot reach live services) |
-| Auth foundation | `AuthProvider` reads user + custom claims when Firebase is configured; no sign-in UI |
-| Production workflow | Documented in CLAUDE.md, models and the Upload page; nothing executes |
+| Auth foundation | `AuthProvider` reads user and custom claims when Firebase is configured; no sign-in UI |
 
 ## Simulated
 
-None. No placeholder audio, mock releases, fake artists or simulated transactions exist.
+None. There is no placeholder audio and there are no mock releases, artists, engineering
+approvals, analytics, First Press records, collectors, notifications or transactions.
+Rules-test fixtures exist only inside the ephemeral emulator during a test run.
 
 ## Not implemented
 
-- Sign-in / account creation UI; artist-claim route guard (Build 02)
-- Artist backend: release creation, metadata, master upload, processing-service integration (Build 02)
-- Shelf with owned records, spines, search, wishlist (Build 03)
-- Marketplace browse/discovery (Build 04); release detail (Build 05)
-- Player: spinning record, tonearm, needle drop, Original ⇄ VinylMode toggle, mini-player (Build 06)
-- Profile stats and settings (Build 07)
-- Purchases, payments, payouts, pre-orders, resale, gifting, listening rooms, Luminate reporting, widgets, Shopify (Phase 2)
-- Any audio processing — permanently out of scope for this repository
+- Sign-in / account creation UI; claim-gated Artist access (02A); claim-based Engineer access and deployment (02B)
+- Artist backend, master ingestion, Core-service integration (02A)
+- Engineering queue, QC, review and approval actions (02B)
+- Event capture and analytics rollups (02C)
+- Collection shelves, First Press presentation, Artists in Your Collection (03)
+- Marketplace (04), release detail (05), player (06), profile/settings (07)
+- First Press qualification and connection changes (08), share cards (09), gifting/resale (10), listening rooms (11), payments, notification delivery and campaigns (12), widget/Shopify (13)
+- Any audio processing. This is permanently out of scope for this repository.
 
 ## Infrastructure status
 
 | Item | Status |
 |---|---|
-| GitHub repository | `VincePavelock/VinylMode` — was empty; Build 01 committed on branch `claude/intelligent-bell-c7g0kt`, **not pushed** |
+| GitHub repository | `VincePavelock/VinylMode` was empty; work committed locally on branch `claude/intelligent-bell-c7g0kt`, **not pushed** |
 | Firebase project | Not connected from this environment (no CLI login, no web config). Project ID unverified |
-| Firebase CLI | Not installed in the build environment |
+| Firebase CLI | Installed as a dev dependency (`firebase-tools`) for emulators; not logged in |
 | Hosting auto-deploy | Not configured from here |
-| Cloud Run processing service | Separate private track; not referenced beyond data-model handles |
+| Cloud Run processing service | Separate private track; referenced only through data-model handles |

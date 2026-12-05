@@ -1,0 +1,14 @@
+.vm-eng-section { margin-top: var(--vm-space-7); display: grid; gap: var(--vm-space-4); }
+.vm-eng-gates { display: grid; gap: var(--vm-space-4); }
+@media (min-width: 720px) { .vm-eng-gates { grid-template-columns: 1fr 1fr; } }
+.vm-eng-gate {
+  border: 1px solid var(--vm-line);
+  border-left: 2px solid var(--vm-accent);
+  border-radius: var(--vm-radius-sm);
+  padding: var(--vm-space-4) var(--vm-space-5);
+  display: grid;
+  gap: var(--vm-space-2);
+}
+.vm-eng-gate p { color: var(--vm-text-muted); font-size: var(--vm-text-sm); }
+.vm-eng-rule { color: var(--vm-text-muted); font-size: var(--vm-text-sm); max-width: 44rem; }
+.vm-eng-stage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; align-items: baseline; }

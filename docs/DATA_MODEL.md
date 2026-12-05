@@ -1,84 +1,106 @@
-# VinylMode — Shared data model & proposed Firestore structure
+# VinylMode — Shared data model & Firestore structure
 
-Status: **proposed** (Build 01). TypeScript types exist in `src/models/`; no
-documents have been created and no data is seeded. Firestore collections come into
-existence when real data is first written (Build 02 onward).
+Status: **foundation**. TypeScript types live in `src/models/`; security rules in
+`firestore.rules` / `storage.rules` (emulator-tested). No documents have been created and
+nothing is seeded. Collections come into existence when real data is first written.
 
-Conventions: document ids are Firestore auto-ids unless noted; money is integer
-minor units + ISO currency (`Money`); timestamps are Firestore `Timestamp`;
-collection names come from `COLLECTIONS` in `src/models/collections.ts`.
+Conventions: Firestore auto-ids unless noted. Money is integer minor units plus ISO
+currency (`Money`). Timestamps are Firestore `Timestamp`. Collection names come from
+`COLLECTIONS` in `src/models/collections.ts`. Architecture, the permission matrix and
+open decisions are in `docs/ARCHITECTURE.md`.
 
-**Write authority** column: *client* = signed-in user may write (subject to rules);
-*server* = only trusted backend (Admin SDK / Cloud Run); *admin* = admin tooling.
+**Writes:** *client* = the signed-in user, within the rules; *server* = trusted backend
+(Admin SDK / Cloud Run) only. Unless stated, every collection below is server-written.
 
 ## Identity
 
-| Path | Type | Key fields | Write authority |
+| Path | Type | Key fields | Read |
 |---|---|---|---|
-| `users/{uid}` | `User` | displayName, email, role (display only, `fan` on create), avatarUrl, preferences | client (own doc; cannot change `role`) |
-| `artistProfiles/{artistId}` | `ArtistProfile` | name, slug, bio, ownerUids, verified | admin creates; artist edits non-protected fields |
-| Auth custom claims | `AuthClaims` | `artist`, `admin`, `artistIds[]` | server only — **the source of role authority** |
+| `users/{uid}` | `User` | displayName, email, role (display only; `fan` on create), preferences | self (client-writable, role locked) |
+| `artistProfiles/{artistId}` | `ArtistProfile` | name, slug, ownerUids, verified | public |
+| `staff/{uid}` | `StaffMember` | engineeringRole, active, grantedBy/At, revokedAt | self, admin |
+| Auth custom claims | `AuthClaims` | `artist`, `artistIds`, `engineeringRole`, `admin` | **the only role authority** |
 
 ## Catalogue
 
-| Path | Type | Key fields | Write authority |
+| Path | Type | Key fields | Read |
 |---|---|---|---|
-| `recordings/{recordingId}` | `Recording` | artistId, title, **isrc**, durationSec, originalMasterId, credits, lyrics | server (Build 02 decides artist draft edits) |
-| `releases/{releaseId}` | `Release` | title, artist, artistId, format (`single`/`ep`/`album`), trackCount, tracks[] (`ReleaseTrack`: position, recordingId, title, durationSec, isrc, originalAssetId, vinylModeAssetId), cover URLs, linerNotes, credits, price, status, **engineVersion**, **upc**, territories[] (territories, releaseDate, streetDate, preOrderOpensAt), artistApprovalId, publishedAt | server |
-| `variants/{variantId}` | `ReleaseVariant` | releaseId, name, colorway, sleeveArtUrl, **editionSize**, price, upc (if separately reportable) | server |
+| `recordings/{id}` | `Recording` | artistId, title, **isrc**, originalMasterId | artist, engineer |
+| `releases/{id}` | `Release` | title, artist, artistId, format, tracks[] (recordingId, **productionId**, isrc, asset ids), price, status, **engineVersion**, **upc**, territories[] (releaseDate, streetDate, preOrderOpensAt), releaseAuthorizationId | public if published; artist, engineer |
+| `variants/{id}` | `ReleaseVariant` | releaseId, colorway, **editionSize**, price, upc | public |
 
-Release status lifecycle: `draft → processing → awaiting_approval → approved →
-scheduled → published` (or `withdrawn`).
+## Production (Addendum 001)
 
-## Production pipeline (private; never public)
-
-| Path | Type | Key fields | Write authority |
+| Path | Type | Purpose | Read |
 |---|---|---|---|
-| `originalMasters/{masterId}` | `OriginalMaster` | artistId, recordingId, storagePath (`masters/…`), fileName, contentType, sizeBytes, sha256, validation | server |
-| `audioAssets/{assetId}` | `AudioAsset` | artistId, recordingId, kind (`original`/`vinylmode`/`audition_*`), **state** (processing state), **engineVersion**, storagePath, integratedLufs, auditionWindow | server |
-| `processingJobs/{jobId}` | `ProcessingJob` | artistId, releaseId, recordingId, originalMasterId, engineVersion, status, stage, adaptiveProfileId, outputAssetIds | server |
-| `engineVersions/{version}` | `EngineVersionRecord` | version, status (`experimental`/`current`/`deprecated`) | admin/server |
-| `adaptiveProfiles/{profileId}` | `AdaptiveProfileRef` | artistId, recordingId, engineVersion, **opaque** serviceProfileHandle, releaseCoherenceGroup | server — stores a handle only, never parameters |
-| `artistApprovals/{approvalId}` | `ArtistApproval` | artistId, releaseId, approvedBy, engineVersion, approvedAssetIds, decision, decidedAt | server (after an authenticated approval call) |
+| `originalMasters/{id}` | `OriginalMaster` | Immutable upload record: storagePath, sha256, `inspection` (sample rate, bit depth, channels, duration, integrity, LUFS, true peak, DR, clipping, fingerprint, eligibility) | artist, engineer |
+| `productions/{id}` | `Production` | Provenance anchor and artist-safe summary: stage (13), status, engineVersion, sourceFingerprint, presentationHash, approval ids, package, lineage | artist, engineer |
+| `processingJobs/{id}` | `ProcessingJob` | `type`: ingestion / analysis / processing / audition / render / packaging; attempts, diagnostics | engineer |
+| `processingProfiles/{id}` | `ProcessingProfile` | Opaque Core-service handle and coherence group; **no parameters** | engineer |
+| `engineVersions/{version}` | `EngineVersionRecord` | experimental / current / deprecated | engineer |
+| `qcReports/{id}` | `QualityControlReport` | automated or engineer findings, exception flag | engineer |
+| `engineeringReviews/{id}` | `EngineeringReview` | Decision (approved / rejected / reprocess / exception / cleared_for_audition), notes, presentationHash, invalidation | engineer |
+| `artistApprovals/{id}` | `ArtistApproval` | Artist's decision bound to productionId + presentationHash; audition assets heard | artist, engineer |
+| `productionAssets/{id}` | `ProductionAsset` | renders, audition pair (loudness-matched, identical window), streaming files, `vynl_package` | engineer |
+| `releaseAuthorizations/{id}` | `ReleaseAuthorization` | authorized / suspended / withdrawn | artist, engineer |
+| `auditEvents/{id}` | `AuditEvent` | Append-only technical and admin history | engineer |
 
-## Ownership & commerce (server-authoritative)
+## Ownership & commerce
 
-| Path | Type | Key fields | Write authority |
+| Path | Type | Key fields | Read |
 |---|---|---|---|
-| `copies/{copyId}` | `NumberedCopy` | releaseId, variantId, **serialNumber**, ownerId, **provenance[]** (ownerId, acquiredAt, transferType, saleId), playCount, wearLevel, sealed | server |
-| `entitlements/{id}` | `PlaybackEntitlement` | userId, releaseId, copyId, status, playableFrom | server |
-| `preOrders/{id}` | `PreOrder` | userId, releaseId, variantId, saleId, status, streetDate | server |
-| `sales/{saleId}` | `Sale` | buyerId, artistId, releaseId, variantId, copyId, upc, isrcs, territory, gross, breakdown, channel, **reportable**, **environment** | server |
-| `redemptions/{id}` | `RedemptionEvent` | saleId, copyId, userId, playedAt, streetDate | server |
-| `users/{uid}/wishlistItems/{id}` | `WishlistItem` | releaseId, createdAt | client (own) |
-| `users/{uid}/listeningEvents/{id}` | `ListeningEvent` | releaseId, copyId, recordingId, source, startedAt, durationListenedSec | server |
+| `copies/{id}` | `NumberedCopy` | releaseId, variantId, **serialNumber**, ownerId, **provenance[]**, playCount, wearLevel, sealed, **firstPress?** | owner, admin |
+| `releasePurchasers/{releaseId}_{uid}` | `ReleasePurchaser` | Distinct-buyer **sequence** per release (First Press basis), firstSaleId | admin |
+| `entitlements/{id}` | `PlaybackEntitlement` | userId, copyId, status, playableFrom | owner, admin |
+| `preOrders/{id}` | `PreOrder` | userId, variantId, saleId, status, streetDate | owner, admin |
+| `sales/{id}` | `Sale` | buyer, artist, variant, upc, isrcs, territory, gross, breakdown, channel, **reportable**, **environment** | buyer, artist, admin |
+| `redemptions/{id}` | `RedemptionEvent` | first authenticated play on/after street date | admin |
+| `users/{uid}/wishlistItems/{id}` | `WishlistItem` | releaseId | self (client) |
 
-Uniqueness of `(variantId, serialNumber)` must be enforced server-side (transaction
-or deterministic copy id such as `{variantId}_{serial}`) — Build 02/08 decision.
+`NumberedCopy.firstPress` (`FirstPressMark`): status, qualifiedAt, reasons
+(`first_24_hours` / `first_100_owners`), qualifyingSaleId, originalAcquiredAt, releaseId,
+originalPurchaserSequence, policyVersion, provenanceIndex. The awarding provenance entry
+carries `firstPressAwarded: true`.
+
+## Ownership-based artist connections (Addendum 002)
+
+| Path | Type | Purpose | Read / write |
+|---|---|---|---|
+| `artistConnections/{uid}_{artistId}` | `ArtistConnection` | One consolidated, ledger-derived connection: recordsOwned, eligible | fan reads own; server writes |
+| `users/{uid}/artistMutes/{artistId}` | `ArtistMute` | Per-artist mute; persists without ownership | fan read/write own |
+| `users/{uid}/settings/communication` | `CommunicationPreferences` | Global switch; push/email require `consentedAt` (rule-enforced) | fan read/write own |
+| `releaseAnnouncements/{id}` | `ReleaseAnnouncement` | new_release / new_edition / upcoming / pre_order / premiere | signed-in read; server writes |
+| `users/{uid}/notifications/{announcementId}` | `Notification` | "From Your Artists"; id = announcement id (dedupe); per-channel deliveries | fan reads, may set `readAt` only |
+
+## Events & analytics (Addendum 001)
+
+All server-written; raw events are admin-only.
+
+| Path | Type | Notes |
+|---|---|---|
+| `listeningSessions/{id}` | `ListeningSession` | copy, partner link or listening room |
+| `listeningEvents/{id}` | `ListeningEvent` | start / progress / complete / skip / pause / resume / **mode_change** |
+| `commercialEvents/{id}` | `CommercialEvent` | primary/secondary sale, pre-order, royalty, refund, payout; fee breakdown; `reportable` |
+| `collectorEvents/{id}` | `CollectorEvent` | acquisition, **first_press_awarded**, transfer, gift, resale, wishlist, **artist connection / mute / notification** |
+| `campaigns/{id}`, `campaignEvents/{id}` | `Campaign`, `CampaignEvent` | pre-orders, street date, first play, promo links, pre-saves |
+| `partnerLinks/{id}`, `partnerLinkEvents/{id}` | `PartnerLink`, `PartnerLinkEvent` | label/press/supervisor/radio links, expiry, sessions |
+| `artistAnalytics/{artistId}/periods/{key}` | `ArtistAnalyticsPeriod` | **The only analytics artists read.** Aggregates: sales, listening, collectors, First Press, notification audience/engagement |
 
 ## Storage layout
 
 | Path | Access |
 |---|---|
-| `masters/{artistId}/{releaseId}/{file}` | Upload by owning artist only; **no client read, ever** |
-| `renders/**` | No client access; delivered via server-issued signed URLs |
+| `masters/{artistId}/{releaseId}/{file}` | Owning artist may create once (audio only, ≤ 2 GB). **No client read or overwrite, ever** |
+| `renders/**` | No client access; signed URLs issued by server |
+| `engineering/**` | No client access |
 | `artwork/{releaseId}/{file}` | Public read; server writes |
 | `avatars/{uid}/{file}` | Public read; owner writes images < 5 MB |
 
-## Differences from the Dec 4 build spec (for approval)
+## Differences from the Dec 4 build spec (for approval, D2)
 
-The Dec 4 spec lists five collections. This model keeps their fields and extends
-them for the Build 01 requirements. Changes to confirm:
-
-1. **Price** — `priceCents: number` → `price: { amountMinor, currency }` to support
-   territories and currencies. Trivial to revert if a single currency is preferred.
-2. **Wishlist** — top-level `wishlistItems` (with `userId`) → `users/{uid}/wishlistItems`
-   so privacy is enforced by path. Equivalent fields.
-3. **Tracks** — release `tracks[]` now reference `recordingId` and audio *asset ids*
-   (resolved to signed URLs at play time) instead of storing `cleanAudioUrl` /
-   `vinylAudioUrl` directly, keeping renders private. ISRC lives on the recording
-   and is denormalised onto the track.
-4. **Roles** — `users.role` remains, but authority moves to Auth custom claims.
-5. **Status** — `draft | processing | published` extended with
-   `awaiting_approval | approved | scheduled | withdrawn` to model artist approval
-   and scheduled publication.
+1. `priceCents` → `price: { amountMinor, currency }`.
+2. Top-level `wishlistItems` → `users/{uid}/wishlistItems` (privacy by path).
+3. Track `cleanAudioUrl` / `vinylAudioUrl` → asset ids resolved to signed URLs at play
+   time, plus `productionId`. ISRC lives on the recording, denormalised onto tracks.
+4. `users.role` stays for display; authority moves to custom claims.
+5. `status` extended for approvals, scheduling and withdrawal.

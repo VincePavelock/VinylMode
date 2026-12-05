@@ -1,6 +1,10 @@
 import type { ComponentType } from 'react';
 import {
   AnalyticsIcon,
+  AuditIcon,
+  EngineIcon,
+  QueueIcon,
+  ReviewIcon,
   CommerceIcon,
   CrateIcon,
   DashboardIcon,
@@ -39,4 +43,14 @@ export const ARTIST_NAV: NavItem[] = [
   { to: '/artist/analytics', label: 'Analytics', icon: AnalyticsIcon },
   { to: '/artist/commerce', label: 'Commerce', icon: CommerceIcon },
   { to: '/artist/settings', label: 'Settings', icon: SettingsIcon },
+];
+
+/** VinylMode Engineer — private internal environment. Never linked from Fan or Artist. */
+export const ENGINEER_NAV: NavItem[] = [
+  { to: '/engineer', label: 'Dashboard', icon: DashboardIcon, end: true },
+  { to: '/engineer/queue', label: 'Production Queue', shortLabel: 'Queue', icon: QueueIcon },
+  { to: '/engineer/reviews', label: 'Engineering Review', shortLabel: 'Review', icon: ReviewIcon },
+  { to: '/engineer/releases', label: 'Release Authorization', shortLabel: 'Releases', icon: ReleasesIcon },
+  { to: '/engineer/engine', label: 'Engine Versions', shortLabel: 'Engine', icon: EngineIcon },
+  { to: '/engineer/audit', label: 'Audit Log', shortLabel: 'Audit', icon: AuditIcon },
 ];

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import type { AuthClaims } from '../models';
+import { ENGINEERING_ROLE_RANK, type AuthClaims, type EngineeringRole } from '../models';
 import { readFirebaseConfig } from './env';
 
 export interface AuthState {
@@ -9,6 +9,9 @@ export interface AuthState {
   /** Server-set custom claims — the ONLY source of artist/admin authority. */
   claims: AuthClaims;
 }
+
+const isEngineeringRole = (v: unknown): v is EngineeringRole =>
+  typeof v === 'string' && v in ENGINEERING_ROLE_RANK;
 
 const AuthContext = createContext<AuthState>({ status: 'loading', user: null, claims: {} });
 
@@ -45,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             artist: c.artist === true,
             admin: c.admin === true,
             artistIds: Array.isArray(c.artistIds) ? (c.artistIds as string[]) : [],
+            engineeringRole: isEngineeringRole(c.engineeringRole) ? c.engineeringRole : undefined,
           },
         });
       });

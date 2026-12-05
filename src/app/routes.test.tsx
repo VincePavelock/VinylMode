@@ -78,4 +78,11 @@ describe('Artist routes', () => {
     expect(screen.getByRole('button', { name: /start a new release/i })).toBeDisabled();
     expect(document.querySelector('input[type="file"]')).toBeNull();
   });
+
+  it('Analytics is in the Artist navigation and shows no figures', () => {
+    expect(ARTIST_NAV.some((n) => n.to === '/artist/analytics')).toBe(true);
+    renderAt('/artist/analytics');
+    expect(screen.getByText('Your analytics will appear here once your first release is live.')).toBeInTheDocument();
+    expect(screen.getByRole('main').textContent).not.toMatch(/\d+(\.\d+)?\s*(plays|sold|listeners|%)/i);
+  });
 });

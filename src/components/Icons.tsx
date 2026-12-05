@@ -147,3 +147,47 @@ export function ArrowLeftIcon(p: IconProps) {
     </Base>
   );
 }
+
+/** Production queue: stacked jobs. */
+export function QueueIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <rect x="3.75" y="4.25" width="16.5" height="4" rx="1" />
+      <rect x="3.75" y="10" width="16.5" height="4" rx="1" />
+      <path d="M3.75 17.75h10" />
+    </Base>
+  );
+}
+
+/** Engineering review: headphones. */
+export function ReviewIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <path d="M4.25 15v-3a7.75 7.75 0 0 1 15.5 0v3" />
+      <rect x="3.75" y="14" width="4" height="6" rx="1.2" />
+      <rect x="16.25" y="14" width="4" height="6" rx="1.2" />
+    </Base>
+  );
+}
+
+/** Engine versions: a gauge. */
+export function EngineIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <path d="M4.5 17.5a8.25 8.25 0 1 1 15 0" />
+      <path d="M12 13.5l3.75-4.25" />
+      <circle cx="12" cy="13.75" r="1.25" />
+    </Base>
+  );
+}
+
+/** Audit log: clipboard. */
+export function AuditIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <rect x="5.25" y="4.75" width="13.5" height="15.5" rx="1.2" />
+      <path d="M9 4.75V3.5h6v1.25" />
+      <path d="M8.75 10h6.5M8.75 13.5h6.5M8.75 17h4" />
+    </Base>
+  );
+}

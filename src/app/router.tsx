@@ -51,6 +51,18 @@ export const routes: RouteObject[] = [
           { path: 'settings', element: <ArtistSettingsPage /> },
         ],
       },
+      // VinylMode Engineer — compiled in ONLY for the local development preview
+      // (see lib/engineerAccess.ts). The condition is written inline so the bundler
+      // constant-folds it and drops the engineer chunk from production builds;
+      // scripts/check-bundle.mjs verifies this.
+      ...(import.meta.env.DEV && import.meta.env.VITE_ENABLE_ENGINEER_PREVIEW === 'true'
+        ? [
+            {
+              path: 'engineer/*',
+              lazy: async () => ({ Component: (await import('../pages/engineer/routes')).EngineerApp }),
+            } satisfies RouteObject,
+          ]
+        : []),
     ],
   },
 ];

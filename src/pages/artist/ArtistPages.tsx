@@ -12,7 +12,7 @@ import './ArtistPages.css';
 
 function Head({ eyebrow, title, lede }: { eyebrow: string; title: string; lede?: string }) {
   return (
-    <header className="vm-artist-head">
+    <header className="vm-console-head">
       <Eyebrow>{eyebrow}</Eyebrow>
       <Display size="md">{title}</Display>
       {lede && <Lede>{lede}</Lede>}
@@ -53,14 +53,15 @@ export function ArtistReleasesPage() {
  * the path ahead; each stage is implemented in later builds.
  */
 const WORKFLOW = [
-  ['Upload your original master', 'Lossless digital master for each recording.'],
-  ['Technical validation', 'Format, sample rate, bit depth and integrity checks.'],
+  ['Upload your original master', 'Lossless digital master for each recording. Your original is preserved, never altered.'],
+  ['Technical validation', 'Format, sample rate, bit depth, loudness and integrity checks.'],
   ['Full-song analysis', 'Every recording is analysed in full.'],
   ['Recording-specific processing', 'Each track receives material-appropriate VinylMode processing — never a universal preset.'],
+  ['VinylMode engineering review', 'Our engineers confirm every recording meets VinylMode technical and sonic standards.'],
   ['30-second audition', 'A revealing passage is selected for each recording — a chorus, bridge or climax.'],
-  ['Side-by-side comparison', 'Original and VinylMode, synchronised and loudness-matched.'],
-  ['Your approval', 'Nothing is published until you authorise the VinylMode presentation.'],
-  ['Packaging & scheduled release', 'Your edition is prepared and released on your date.'],
+  ['Side-by-side comparison', 'Original and VinylMode, synchronised and loudness-matched at identical boundaries.'],
+  ['Your approval', 'Nothing is published until you authorise your VinylMode presentation.'],
+  ['Packaging & scheduled release', 'Your edition is packaged as a .vynl record and released on your date.'],
 ] as const;
 
 export function ArtistUploadPage() {
@@ -105,9 +106,36 @@ function QuietSection({ eyebrow, title, message }: { eyebrow: string; title: str
   );
 }
 
-export const ArtistAnalyticsPage = () => (
-  <QuietSection eyebrow="Insights" title="Analytics" message="Listening and sales insights will appear here once your first release is live." />
-);
+const ANALYTICS_AREAS = [
+  ['Overview', 'Records sold, revenue, payouts, listeners, collectors, pre-orders and edition availability.'],
+  ['Sales & earnings', 'By recording, release, edition, territory and period — gross, fees, refunds, royalties and your net earnings.'],
+  ['Listening', 'Plays, unique listeners, listening time, completion, repeat listening, and VinylMode versus Original time.'],
+  ['Collectors', 'New and returning fans, repeat purchasers, sell-through, wishlist conversion and gifting.'],
+  ['Campaigns', 'Pre-orders, street-date activity, first-week sales and promotional link performance.'],
+  ['Partner links', 'Activity on private links shared with labels, press, supervisors, radio and collaborators.'],
+] as const;
+
+export function ArtistAnalyticsPage() {
+  return (
+    <>
+      <Head eyebrow="Artist Intelligence" title="Analytics" />
+      <div className="vm-panel">
+        <EmptyState align="start" message="Your analytics will appear here once your first release is live." />
+      </div>
+      <ul className="vm-analytics-areas" aria-label="Analytics areas">
+        {ANALYTICS_AREAS.map(([title, detail]) => (
+          <li key={title}>
+            <p className="vm-workflow__title">{title}</p>
+            <p className="vm-workflow__detail">{detail}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="vm-upload-cta__note">
+        Every figure comes from real activity on your own releases. Fan identities are shared only with fan consent.
+      </p>
+    </>
+  );
+}
 
 export const ArtistCommercePage = () => (
   <QuietSection eyebrow="Commerce" title="Commerce" message="Pricing, editions, pre-orders and payouts will appear here once your first release is live." />

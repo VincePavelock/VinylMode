@@ -22,3 +22,12 @@
 .vm-workflow__detail { color: var(--vm-text-muted); font-size: var(--vm-text-sm); margin-top: 0.15rem; }
 .vm-upload-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vm-space-4); }
 .vm-upload-cta__note { color: var(--vm-text-muted); font-size: var(--vm-text-sm); }
+.vm-analytics-areas {
+  list-style: none;
+  margin: var(--vm-space-6) 0 var(--vm-space-5);
+  padding: 0;
+  display: grid;
+  gap: var(--vm-space-4) var(--vm-space-6);
+}
+@media (min-width: 720px) { .vm-analytics-areas { grid-template-columns: 1fr 1fr; } }
+.vm-analytics-areas li { border-top: 1px solid var(--vm-line); padding-top: var(--vm-space-3); }

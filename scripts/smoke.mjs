@@ -4,6 +4,7 @@
  * exercises "Browse the Marketplace" and the primary navigation.
  *
  * Usage: start the app (npm run dev), then: node scripts/smoke.mjs [baseUrl] [screenshotDir]
+ * Engineer preview: start `npm run dev:engineer`, then add ENGINEER=1 to the environment.
  * Uses the Playwright installation available on the machine.
  */
 import { createRequire } from 'node:module';
@@ -36,6 +37,21 @@ const ROUTES = [
   ['/artist/settings', 'Settings'],
 ];
 
+const ENGINEER = process.env.ENGINEER === '1';
+if (ENGINEER) {
+  ROUTES.push(
+    ['/engineer', 'Production Control'],
+    ['/engineer/queue', 'No ingestion or processing jobs yet.'],
+    ['/engineer/reviews', 'No recordings are awaiting engineering review.'],
+    ['/engineer/releases', 'No releases are awaiting authorization.'],
+    ['/engineer/engine', 'No engine versions are registered yet.'],
+    ['/engineer/audit', 'No production activity has been recorded yet.'],
+  );
+} else {
+  // Without the local preview flag the Engineer environment must not exist.
+  ROUTES.push(['/engineer', "We couldn't find that page."]);
+}
+
 const VIEWPORTS = {
   mobile: { ...devices['iPhone 13'] },
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
@@ -62,7 +78,7 @@ for (const [vpName, ctxOpts] of Object.entries(VIEWPORTS)) {
       .then(() => true, () => false);
     if (!visible) failures.push(`[${vpName}] ${path}: expected text not visible: ${text}`);
     if (SHOTS) {
-      const name = path === '/' ? 'collection' : path.slice(1).replaceAll('/', '-');
+      const name = (path === '/' ? 'collection' : path.slice(1).replaceAll('/', '-'));
       await page.screenshot({ path: `${SHOTS}/${vpName}-${name}.png`, fullPage: true });
     }
   }

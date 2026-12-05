@@ -1,18 +1,21 @@
 rules_version = '2';
 
-// VinylMode — Firestore security rules (Build 01 foundation).
+// VinylMode — Firestore security rules.
 //
-// Principles
+// Three environments (Fan, Artist, Engineer) share this database. Permission
+// categories: fan (any signed-in user), artist, engineer (engineering staff), admin.
+//
 //  * Deny by default. Every collection is listed explicitly.
-//  * Roles (artist, admin) come ONLY from Firebase Auth custom claims, which
-//    are set server-side (Admin SDK). A user can never grant themselves a role:
-//    the `role` field on /users is display-only and cannot be written by clients.
-//  * Ownership, copies, sales, entitlements, processing jobs, engine versions,
-//    approvals and redemptions are server-authoritative: clients may read what
-//    concerns them but may never write them. Writes happen through trusted
-//    backend code (Cloud Functions / Cloud Run with the Admin SDK), which
-//    bypasses these rules.
-//  * Original masters are never readable by clients (see storage.rules).
+//  * Artist, engineer and admin authority comes ONLY from Firebase Auth custom
+//    claims set server-side: `artist`, `artistIds`, `engineeringRole`, `admin`.
+//    The `role` field on /users is display-only; clients can only ever write "fan".
+//  * Engineering approvals, artist approvals, release authorizations, ownership,
+//    commerce, production state and all analytics events are SERVER-AUTHORITATIVE:
+//    no client writes. Server code (Admin SDK) bypasses these rules and performs
+//    its own role checks.
+//  * Engineering data (QC, reviews, jobs, profiles, assets, audit) is never
+//    readable by artists or fans. Raw events are never readable by artists or fans;
+//    artists read only their own server-computed aggregate analytics.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -20,51 +23,73 @@ service cloud.firestore {
     // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    function isArtist() { return signedIn() && request.auth.token.artist == true; }
+    function claims() { return request.auth.token; }
+    function isAdmin() { return signedIn() && claims().get('admin', false) == true; }
+    function isArtist() { return signedIn() && claims().get('artist', false) == true; }
     function isSelf(userId) { return signedIn() && uid() == userId; }
-    // Artist profiles a signed-in user may act for, via custom claim `artistIds` (list).
     function actsFor(artistId) {
-      return isArtist() && artistId in request.auth.token.get('artistIds', []);
+      return isArtist() && artistId in claims().get('artistIds', []);
     }
+    function engRank() {
+      let role = claims().get('engineeringRole', '');
+      return role == 'production_manager' ? 3 : role == 'engineer' ? 2 : role == 'qc_reviewer' ? 1 : 0;
+    }
+    function isEngineer() { return signedIn() && (engRank() >= 1 || isAdmin()); }
     function unchanged(field) {
-      return !(field in request.resource.data) && !(field in resource.data)
-        || (field in request.resource.data && field in resource.data
-            && request.resource.data[field] == resource.data[field]);
+      return request.resource.data.get(field, null) == resource.data.get(field, null);
+    }
+    function userFields() {
+      return ['displayName', 'email', 'role', 'createdAt', 'updatedAt', 'avatarUrl', 'preferences'];
     }
 
-    // ---------- users ----------
-    // A user may create and edit their own profile document, but may not set
-    // `role` to anything other than "fan", nor change it afterwards.
+    // ---------- identity ----------
     match /users/{userId} {
       allow read: if isSelf(userId) || isAdmin();
       allow create: if isSelf(userId)
         && request.resource.data.role == 'fan'
-        && request.resource.data.keys().hasOnly(
-             ['displayName', 'email', 'role', 'createdAt', 'updatedAt', 'avatarUrl', 'preferences']);
+        && request.resource.data.keys().hasOnly(userFields());
       allow update: if isSelf(userId)
-        && unchanged('role')
-        && unchanged('createdAt')
-        && request.resource.data.keys().hasOnly(
-             ['displayName', 'email', 'role', 'createdAt', 'updatedAt', 'avatarUrl', 'preferences']);
+        && unchanged('role') && unchanged('createdAt')
+        && request.resource.data.keys().hasOnly(userFields());
       allow delete: if false;
 
-      // Private sub-collections owned by the user.
       match /wishlistItems/{itemId} {
         allow read, delete: if isSelf(userId);
         allow create: if isSelf(userId)
           && request.resource.data.keys().hasOnly(['releaseId', 'createdAt']);
         allow update: if false;
       }
-      // Listening events are written by the server (playback service) only.
-      match /listeningEvents/{eventId} {
-        allow read: if isSelf(userId) || isAdmin();
-        allow write: if false;
+
+      // Per-artist mute for ownership-based release notifications.
+      match /artistMutes/{artistId} {
+        allow read, delete: if isSelf(userId);
+        allow create: if isSelf(userId)
+          && request.resource.data.keys().hasOnly(['createdAt']);
+        allow update: if false;
+      }
+
+      // Global communication preferences. Push/email can be enabled only with a
+      // consent timestamp; the fan controls their own settings.
+      match /settings/{settingId} {
+        allow read: if isSelf(userId);
+        allow create, update: if isSelf(userId) && settingId == 'communication'
+          && request.resource.data.keys().hasOnly(['artistReleaseNotifications', 'push', 'email', 'updatedAt'])
+          && (request.resource.data.get('push', {}).get('enabled', false) == false
+              || request.resource.data.push.get('consentedAt', null) != null)
+          && (request.resource.data.get('email', {}).get('enabled', false) == false
+              || request.resource.data.email.get('consentedAt', null) != null);
+        allow delete: if false;
+      }
+
+      // Notifications are created by the server; the user may only mark them read.
+      match /notifications/{notificationId} {
+        allow read, delete: if isSelf(userId);
+        allow create: if false;
+        allow update: if isSelf(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
       }
     }
 
-    // ---------- artist profiles ----------
-    // Public read. Creation/approval of artist accounts is an admin/server task.
     match /artistProfiles/{artistId} {
       allow read: if true;
       allow create, delete: if false;
@@ -72,62 +97,65 @@ service cloud.firestore {
         && unchanged('verified') && unchanged('ownerUids') && unchanged('createdAt');
     }
 
-    // ---------- catalogue ----------
-    // Published releases are public. Drafts are visible to their artist and admins.
-    // Client writes are disabled in Build 01; the artist backend (Build 02) will
-    // decide which draft fields an artist may edit directly.
-    match /releases/{releaseId} {
-      allow read: if resource.data.status == 'published'
-        || actsFor(resource.data.artistId) || isAdmin();
-      allow write: if false;
-    }
-    match /variants/{variantId} {
-      allow read: if true;   // variant metadata only; no audio references
-      allow write: if false;
-    }
-    match /recordings/{recordingId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
+    // Engineering staff records: admin-managed via server; staff can read their own.
+    match /staff/{staffUid} {
+      allow read: if isSelf(staffUid) || isAdmin();
       allow write: if false;
     }
 
-    // ---------- private production pipeline ----------
+    // ---------- catalogue ----------
+    match /releases/{releaseId} {
+      allow read: if resource.data.status == 'published'
+        || actsFor(resource.data.artistId) || isEngineer();
+      allow write: if false;
+    }
+    match /variants/{variantId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /recordings/{recordingId} {
+      allow read: if actsFor(resource.data.artistId) || isEngineer();
+      allow write: if false;
+    }
+
+    // ---------- production: artist-visible ----------
+    // Artist-safe production summaries and the artist's own approval records.
     match /originalMasters/{masterId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow read: if actsFor(resource.data.artistId) || isEngineer();
       allow write: if false;
     }
-    match /audioAssets/{assetId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
+    match /productions/{productionId} {
+      allow read: if actsFor(resource.data.artistId) || isEngineer();
       allow write: if false;
     }
-    match /processingJobs/{jobId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
-      allow write: if false;
-    }
-    match /adaptiveProfiles/{profileId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
-      allow write: if false;
-    }
-    match /engineVersions/{versionId} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
-    // Artist approval is recorded server-side after an authenticated approval call,
-    // so the record cannot be forged by a client.
     match /artistApprovals/{approvalId} {
-      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow read: if actsFor(resource.data.artistId) || isEngineer();
       allow write: if false;
     }
+    match /releaseAuthorizations/{authId} {
+      allow read: if actsFor(resource.data.artistId) || isEngineer();
+      allow write: if false;
+    }
+
+    // ---------- production: engineering-only ----------
+    match /processingJobs/{id}       { allow read: if isEngineer(); allow write: if false; }
+    match /processingProfiles/{id}   { allow read: if isEngineer(); allow write: if false; }
+    match /qcReports/{id}            { allow read: if isEngineer(); allow write: if false; }
+    match /engineeringReviews/{id}   { allow read: if isEngineer(); allow write: if false; }
+    match /productionAssets/{id}     { allow read: if isEngineer(); allow write: if false; }
+    match /engineVersions/{id}       { allow read: if isEngineer(); allow write: if false; }
+    match /auditEvents/{id}          { allow read: if isEngineer(); allow write: if false; }
 
     // ---------- ownership & commerce (server-authoritative) ----------
     match /copies/{copyId} {
       allow read: if (signedIn() && resource.data.ownerId == uid()) || isAdmin();
       allow write: if false;
     }
-    match /entitlements/{entitlementId} {
+    match /entitlements/{id} {
       allow read: if (signedIn() && resource.data.userId == uid()) || isAdmin();
       allow write: if false;
     }
-    match /preOrders/{preOrderId} {
+    match /preOrders/{id} {
       allow read: if (signedIn() && resource.data.userId == uid()) || isAdmin();
       allow write: if false;
     }
@@ -136,8 +164,42 @@ service cloud.firestore {
         || actsFor(resource.data.artistId) || isAdmin();
       allow write: if false;
     }
-    match /redemptions/{redemptionId} {
-      allow read: if isAdmin();
+    match /redemptions/{id} { allow read: if isAdmin(); allow write: if false; }
+    // First Press purchaser sequence — server-only, never client-visible.
+    match /releasePurchasers/{id} { allow read: if isAdmin(); allow write: if false; }
+
+    // ---------- ownership-based artist connections ----------
+    // Server-maintained projection of the copies ledger; only the fan can read theirs.
+    // Artists never see individual connections — only aggregates in artistAnalytics.
+    match /artistConnections/{id} {
+      allow read: if signedIn() && resource.data.userId == uid() || isAdmin();
+      allow write: if false;
+    }
+    match /releaseAnnouncements/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- events (server-written; raw events admin-only) ----------
+    match /listeningSessions/{id}  { allow read: if isAdmin(); allow write: if false; }
+    match /listeningEvents/{id}    { allow read: if isAdmin(); allow write: if false; }
+    match /commercialEvents/{id}   { allow read: if isAdmin(); allow write: if false; }
+    match /collectorEvents/{id}    { allow read: if isAdmin(); allow write: if false; }
+    match /campaignEvents/{id}     { allow read: if isAdmin(); allow write: if false; }
+    match /partnerLinkEvents/{id}  { allow read: if isAdmin(); allow write: if false; }
+
+    match /campaigns/{id} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+    match /partnerLinks/{id} {
+      allow read: if actsFor(resource.data.artistId) || isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- artist analytics (aggregates only) ----------
+    match /artistAnalytics/{artistId}/periods/{periodKey} {
+      allow read: if actsFor(artistId) || isAdmin();
       allow write: if false;
     }
 
