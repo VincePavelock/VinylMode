@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { artistById, FORMAT_LABEL, fmtDate, pad4, releaseById, variantOf, type DemoCopy } from '../data';
+import { artistById, fmtDate, pad4, releaseById, variantOf, type DemoCopy } from '../data';
 import { BackCover, CoverArt } from '../art/CoverArt';
 import { Vinyl } from '../art/Record';
 import { useDemo } from '../store';
@@ -34,6 +34,7 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
   const [drag, setDrag] = useState(0);
   const [fit, setFit] = useState(1);
   const dragStart = useRef<number | null>(null);
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const objRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -74,21 +75,37 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
     setView(next);
   };
 
-  // Drag the jacket sideways to turn it over.
+  // Drag the jacket sideways to turn it over; swipe it up to open it, down to close it.
   const onDown = (e: ReactPointerEvent) => {
-    if (view === 'inside' || e.button !== 0) return;
+    if (e.button !== 0) return;
+    swipe.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    if (view === 'inside') return;
     dragStart.current = e.clientX;
+  };
+  const onSwipeEnd = (e: ReactPointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s || performance.now() - s.t > 500) return false;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.3) return false;
+    if (dy < 0 && view !== 'inside') open('inside');
+    else if (dy > 0 && view === 'inside') setView('front');
+    else if (dy > 0) onClose();
+    else return false;
+    return true;
   };
   const onMove = (e: ReactPointerEvent) => {
     if (dragStart.current === null) return;
     const dx = e.clientX - dragStart.current;
     if (!drag && Math.abs(dx) < 8) return;
+    if (swipe.current && !drag && Math.abs(e.clientY - swipe.current.y) > Math.abs(dx)) return;
     // Capture only once it is clearly a drag, so a tap on the disc still plays.
     const el = e.currentTarget as HTMLElement;
     if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
     setDrag(Math.max(-180, Math.min(180, dx * 0.6)) || 0.01);
   };
-  const onUp = () => {
+  const onUp = (e: ReactPointerEvent) => {
+    if (onSwipeEnd(e)) { dragStart.current = null; setDrag(0); return; }
     if (dragStart.current === null) return;
     dragStart.current = null;
     if (Math.abs(drag) > 70) setView((cur) => (cur === 'front' ? 'back' : 'front'));
@@ -113,7 +130,7 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
 
       <div className="vm-objview__stage">
         <div ref={objRef} className={`vm-obj${drag ? ' is-dragging' : ''}`} data-view={view} style={style}
-          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { dragStart.current = null; swipe.current = null; setDrag(0); }}>
           <button type="button" className={`vm-obj__disc${discOut ? ' is-out' : ''}`} onClick={play}
             aria-label={`Play ${r.title}`} tabIndex={discOut ? 0 : -1}>
             <Vinyl release={r} variant={v} />
@@ -163,8 +180,7 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
           </div>
         </div>
         <p className="vm-objview__plate">
-          {FORMAT_LABEL[r.format]} · {v.name} · No. {pad4(copy.serial)} / {pad4(v.editionSize)}
-          {copy.firstPress && <> · <span className="vm-fp-mark">First Press</span></>}
+          {view === 'inside' ? 'Swipe down to close it' : 'Drag to turn it over · swipe up to open it'}
         </p>
       </div>
 

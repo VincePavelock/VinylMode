@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { artistById, FORMAT_SHORT, releaseById, type DemoCopy } from '../data';
 import { ShelfRecord } from '../art/ShelfRecord';
 import { arrangeShelf, fileName, SHELF_SORTS, type ShelfSort } from '../shelf';
-import { useCollectedArtists, useDemo } from '../store';
+import { useDemo } from '../store';
 import { usePlayer } from '../audio/PlayerContext';
 import { PulledRecord } from './PulledRecord';
 import { RecordViewer } from './RecordViewer';
@@ -11,6 +11,9 @@ import { useShelfScroll } from './useShelfScroll';
 import './CollectionDemo.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+/** Where the fan was on the shelf, kept while they visit other screens. */
+const shelfMemory: { sort: ShelfSort; copyId: string | null } = { sort: 'artist', copyId: null };
 
 function label(c: DemoCopy) {
   const r = releaseById(c.releaseId);
@@ -24,10 +27,9 @@ function label(c: DemoCopy) {
  */
 export function CollectionDemo() {
   const { collection } = useDemo();
-  const collected = useCollectedArtists();
   const player = usePlayer();
   const navigate = useNavigate();
-  const [sort, setSort] = useState<ShelfSort>('artist');
+  const [sort, setSort] = useState<ShelfSort>(shelfMemory.sort);
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -48,10 +50,22 @@ export function CollectionDemo() {
   const { scrollToItem } = shelf;
   const focused = flat[shelf.focus];
 
+  // Coming back to the shelf returns to the record you were looking at.
+  useLayoutEffect(() => {
+    const i = shelfMemory.copyId ? flat.findIndex((c) => c.id === shelfMemory.copyId) : -1;
+    if (i > 0) scrollToItem(i, false);
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { shelfMemory.sort = sort; }, [sort]);
+  useEffect(() => { if (focused) shelfMemory.copyId = focused.id; }, [focused]);
+
   // A new arrangement starts at the beginning of the shelf.
-  const firstRun = useRef(true);
+  const arranged = useRef(`${sort}|${query}`);
   useEffect(() => {
-    if (firstRun.current) { firstRun.current = false; return; }
+    const now = `${sort}|${query}`;
+    if (arranged.current === now) return;
+    arranged.current = now;
     scrollToItem(0, false);
   }, [sort, query, scrollToItem]);
 
@@ -62,7 +76,7 @@ export function CollectionDemo() {
         const r = releaseById(c.releaseId);
         return fileName(sort === 'artist' ? artistById(r.artistId).name : r.title).charAt(0).toUpperCase();
       };
-      return LETTERS.map((l) => ({ label: l, index: flat.findIndex((c) => key(c) === l) }));
+      return LETTERS.map((l) => ({ label: l, index: flat.findIndex((c) => key(c) === l) })).filter((a) => a.index >= 0);
     }
     let i = 0;
     return groups.map((g) => { const at = i; i += g.copies.length; return { label: g.label, index: at }; });
@@ -72,6 +86,7 @@ export function CollectionDemo() {
     if (shelf.consumeDrag()) return;
     // Start within the tap (browsers require it for sound), then follow the record to Now Playing.
     player.load({ releaseId: c.releaseId, variantId: c.variantId, copyId: c.id, track: 0 });
+    shelfMemory.copyId = c.id;
     setPulling(c.id);
     window.setTimeout(() => navigate('/player'), 260);
   };
@@ -97,8 +112,6 @@ export function CollectionDemo() {
   const onScanDown = (e: ReactPointerEvent) => { if (e.pointerType !== 'mouse') { scanning.current = true; almanacRef.current?.setPointerCapture(e.pointerId); scanTo(e.clientY); } };
   const onScanMove = (e: ReactPointerEvent) => { if (scanning.current) scanTo(e.clientY); };
 
-  const fp = collection.filter((c) => c.firstPress).length;
-  const sealed = collection.filter((c) => c.sealed).length;
   const openCopy = openId ? collection.find((c) => c.id === openId) : undefined;
   let idx = -1;
 
@@ -107,7 +120,7 @@ export function CollectionDemo() {
       <h1 className="vm-visually-hidden">Your collection</h1>
       <div className="vm-room__bar">
         <p className="vm-room__counts">
-          {collection.length} records · {collected.size} artists · {fp} First Press · {sealed} still sealed
+          {collection.length} records
         </p>
         <div className="vm-room__tools">
           {searching ? (
@@ -178,9 +191,9 @@ export function CollectionDemo() {
       <div className="vm-almanac" ref={almanacRef} role="navigation" aria-label="Jump along the shelf"
         onPointerDown={onScanDown} onPointerMove={onScanMove}
         onPointerUp={() => { scanning.current = false; }} onPointerCancel={() => { scanning.current = false; }}
-        data-swipe-ignore data-long={almanac.length > 8 ? 'true' : undefined}>
+        data-swipe-ignore data-long={almanac.length > 12 ? 'true' : undefined}>
         {almanac.map((a) => (
-          <button key={a.label} type="button" disabled={a.index < 0} onClick={() => scrollToItem(a.index)}
+          <button key={a.label} type="button" onClick={() => scrollToItem(a.index)}
             aria-label={`Jump to ${a.label}`}>
             {a.label}
           </button>

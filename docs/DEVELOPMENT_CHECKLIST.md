@@ -8,7 +8,7 @@ A new session should read, in order: `CLAUDE.md` → this file →
 
 - **Branch:** `claude/intelligent-bell-c7g0kt` (also the GitHub default branch until `main` exists).
 - **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`), VinylMode 3.0 private demonstration (`docs/SHOWCASE.md`), Build 02 iteration steps 1–3 (prototype + shared Fan nav).
-- **Next:** founders review the Build 02 iteration (`npm run demo`, `docs/DEMO.md`); then brief step 4 or Build 02A. **Do not start until the founders approve.**
+- **Next:** founders review the Build 02 visual pass (`npm run demo`, `docs/DEMO.md`); then brief step 4 or Build 02A. **Do not start until the founders approve.**
 
 ## High priority — founders
 
@@ -76,5 +76,6 @@ A new session should read, in order: `CLAUDE.md` → this file →
 | Interactive prototype | Complete, awaiting founder review | see `git log` |
 | 3.0 Private demonstration | Complete | `8a6eca4` |
 | 3.0.1 Upload-first artist onboarding | Complete, awaiting founder review | see `git log` |
-| 02 iteration (brief 2026-12-10, steps 1–3) | Complete, awaiting founder review | see `git log` |
+| 02 iteration (brief 2026-12-10, steps 1–3) | Complete | `4b78a98` |
+| 02 visual pass (design only, brief 2026-12-10) | Complete, awaiting founder review | see `git log` |
 | 02A Artist backend | Not started — awaiting approval | — |

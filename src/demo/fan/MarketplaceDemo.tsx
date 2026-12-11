@@ -35,7 +35,8 @@ export function MarketplaceDemo() {
   const featured = released.filter((r) => r.featured);
   const limited = released
     .map((r) => ({ r, left: r.variants.reduce((a, v) => a + v.editionSize - soldFor(r.id, v.id), 0) }))
-    .filter(({ left }) => left > 0 && left < 300)
+    // Almost gone means almost gone: under 100 copies left, and under a fifth of the edition.
+    .filter(({ r, left }) => left > 0 && left < 100 && left <= r.variants.reduce((a, v) => a + v.editionSize, 0) * 0.2)
     .sort((a, b) => a.left - b.left);
   const fpOpen = released.filter((r) => r.firstPress.open);
   const upcoming = RELEASES.filter((r) => r.status === 'upcoming' && match(r));
@@ -63,6 +64,8 @@ export function MarketplaceDemo() {
         ]} />
       )}
 
+      {/* The bin already holds these when browsing; as rows they are search results. */}
+      {query && (<>
       {featured.length > 0 && <Row id="feat" eyebrow="Staff picks" title="Featured records">{featured.map((r) => <ReleaseCard key={r.id} release={r} />)}</Row>}
       {fresh.length > 0 && <Row id="new" eyebrow="Just in" title="New releases">{fresh.map((r) => <ReleaseCard key={r.id} release={r} note={`Out ${fmtDate(r.releaseDate)}`} />)}</Row>}
       {fpOpen.length > 0 && (
@@ -76,6 +79,8 @@ export function MarketplaceDemo() {
           {upcoming.map((r) => <ReleaseCard key={r.id} release={r} note={`Out ${fmtDate(r.releaseDate)}`} />)}
         </Row>
       )}
+
+      </>)}
 
       {used.length > 0 && (
         <section className="vm-section" aria-labelledby="used-h">

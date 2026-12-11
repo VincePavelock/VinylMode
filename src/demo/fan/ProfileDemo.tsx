@@ -32,10 +32,10 @@ export function ProfileDemo() {
       <header className="vm-page-head">
         <p className="vm-eyebrow">Profile</p>
         <h1 className="vm-display vm-display--lg">Demo Collector</h1>
-        <p className="vm-lede">Collecting since {since ? fmtDate(since) : 'today'}. A fictional collector created for this demonstration.</p>
+        <p className="vm-lede">Collecting since {since ? fmtDate(since) : 'today'}</p>
       </header>
 
-      <dl className="vm-stats">
+      <dl className="vm-stats vm-stats--line">
         <div><dt>Records</dt><dd>{d.collection.length}</dd></div>
         <div><dt>Artists</dt><dd>{collected.size}</dd></div>
         <div><dt>First Press</dt><dd>{fp.length}</dd></div>
@@ -45,10 +45,9 @@ export function ProfileDemo() {
       {fp.length > 0 && (
         <section className="vm-section" aria-labelledby="fp-h">
           <div className="vm-section__head">
-            <p className="vm-eyebrow">First Press</p>
-            <h2 id="fp-h" className="vm-display vm-display--sm">Copies you were early for</h2>
+            <h2 id="fp-h" className="vm-display vm-display--sm">Your First Press copies <span className="vm-profile__count">{fp.length}</span></h2>
           </div>
-          <ul className="vm-fp-grid">
+          <ul className="vm-fp-grid vm-fp-grid--compact">
             {fp.map((c) => {
               const r = releaseById(c.releaseId);
               const v = variantOf(r, c.variantId);
@@ -90,24 +89,22 @@ export function ProfileDemo() {
       </section>
 
       <div className="vm-profile__cols">
-        <section className="vm-section" aria-labelledby="pre-h">
-          <div className="vm-section__head"><h2 id="pre-h" className="vm-display vm-display--sm">Pre-orders</h2></div>
-          {d.preOrders.length === 0 ? (
-            <p className="vm-quiet-empty">No pre-orders. <Link to="/marketplace">See what's coming</Link>.</p>
-          ) : (
+        <section className="vm-section" aria-labelledby="hist-h">
+          {d.preOrders.length > 0 && (<>
+            <div className="vm-section__head"><h2 className="vm-display vm-display--sm">Pre-orders</h2></div>
             <ul className="vm-list">
               {d.preOrders.map((p) => {
                 const r = releaseById(p.releaseId);
                 return <li key={p.id}><span>{r.title} · {variantOf(r, p.variantId).name}</span><span>Arrives {fmtDate(r.releaseDate)}</span></li>;
               })}
             </ul>
-          )}
-          <div className="vm-section__head vm-profile__activity-h">
-            <h2 className="vm-display vm-display--sm">Listening history</h2>
+          </>)}
+          <div className={`vm-section__head${d.preOrders.length ? ' vm-profile__activity-h' : ''}`}>
+            <h2 id="hist-h" className="vm-display vm-display--sm">Listening history</h2>
             <p className="vm-section__note">Only you see this. Each listen adds to a copy's play count.</p>
           </div>
           {d.history.length === 0 ? (
-            <p className="vm-quiet-empty">Nothing played yet. Tap a record on your shelf.</p>
+            <p className="vm-quiet-empty">Nothing played in this session yet. Tap a record on your shelf.</p>
           ) : (
             <ul className="vm-list">
               {d.history.slice(0, 12).map((h) => {
@@ -116,12 +113,10 @@ export function ProfileDemo() {
               })}
             </ul>
           )}
-          <div className="vm-section__head vm-profile__activity-h"><h2 className="vm-display vm-display--sm">Recent activity</h2></div>
-          {d.activity.length === 0 ? (
-            <p className="vm-quiet-empty">Nothing yet in this session. Buy a record in the Marketplace to see it here.</p>
-          ) : (
+          {d.activity.length > 0 && (<>
+            <div className="vm-section__head vm-profile__activity-h"><h2 className="vm-display vm-display--sm">Recent activity</h2></div>
             <ul className="vm-list">{d.activity.map((a) => <li key={a.id}><span>{a.text}</span><span>{fmtDate(a.date)}</span></li>)}</ul>
-          )}
+          </>)}
         </section>
 
         <section className="vm-section" aria-labelledby="set-h">

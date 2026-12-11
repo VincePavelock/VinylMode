@@ -18,6 +18,7 @@ export function FanLayout() {
           <Outlet />
         </PageTransition>
       </main>
+      <div className="vm-tabbar-edge" aria-hidden="true" />
       <FanTabBar />
     </div>
   );

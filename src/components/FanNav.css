@@ -107,3 +107,15 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
+/* Content scrolling toward the floating bar fades out before it, so nothing sits under it. */
+.vm-tabbar-edge {
+  position: fixed;
+  z-index: 28;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--vm-float-h, calc(var(--vm-bottom-nav-h) + 26px + env(safe-area-inset-bottom)));
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--vm-bg) 0%, transparent), var(--vm-bg) 38%);
+}

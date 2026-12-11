@@ -108,6 +108,7 @@ export function DemoFanLayout() {
           <Outlet />
         </PageTransition>
       </main>
+      {!bleed && <div className="vm-tabbar-edge" aria-hidden="true" />}
       {mini && <MiniPlayer />}
       <FanTabBar />
     </div>

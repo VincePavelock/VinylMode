@@ -197,6 +197,14 @@ record object. Now Playing is the record itself — **no turntable graphic**. Ar
 pages carry artist-managed socials (Instagram, TikTok, YouTube, website) and **never
 streaming-service links** (`validateSocialLink`). Lyrics are artist-provided only.
 
+**Build 02 visual pass (founder brief, 2026-12-10):** the vinyl is an object you handle,
+not a picture you tap. Swipe is the primary gesture: turn the record to scrub (it spins
+on when let go), flick it for next/previous, up for lyrics/sides/Up Next, down to stop;
+draw a record out of its sleeve to play it, swipe it up to look inside. Simplicity
+rules: one primary action per screen; the record takes most of Now Playing; no
+duplicate info, extra panels or decoration; generous spacing; Fraunces for
+record/artist names, Inter for everything else.
+
 Empty-state copy is approved verbatim in `src/app/copy.ts`. **Never** seed mock
 releases, fake artists, placeholder covers, fictional analytics, engineering approvals,
 First Press records, collectors or notifications into the product.

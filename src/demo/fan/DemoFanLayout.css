@@ -14,3 +14,6 @@ body:has(.vm-demo-fan.is-bleed) { overflow: hidden; }
 .vm-fan.vm-demo-fan.is-bleed { min-height: 0; }
 .vm-demo-fan.is-bleed .vm-fan__main { max-width: none; min-height: 0; padding: 0; overflow: hidden; }
 .vm-demo-fan.is-bleed .vm-page-transition { height: 100%; }
+/* On phones the banner's Fan / Artist switch already does this. */
+@media (max-width: 640px) { .vm-demo-fan .vm-fan-header__artist { display: none; } }
+.vm-demo-fan .vm-env-badge { display: none; }
