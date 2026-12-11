@@ -17,7 +17,7 @@ open decisions are in `docs/ARCHITECTURE.md`.
 | Path | Type | Key fields | Read |
 |---|---|---|---|
 | `users/{uid}` | `User` | displayName, email, role (display only; `fan` on create), preferences | self (client-writable, role locked) |
-| `artistProfiles/{artistId}` | `ArtistProfile` | name, slug, ownerUids, verified | public |
+| `artistProfiles/{artistId}` | `ArtistProfile` | name, slug, ownerUids, verified, optional `socials` (instagram / tiktok / youtube / website; https, no streaming hosts — `validateSocialLink`) | public |
 | `staff/{uid}` | `StaffMember` | engineeringRole, active, grantedBy/At, revokedAt | self, admin |
 | Auth custom claims | `AuthClaims` | `artist`, `artistIds`, `engineeringRole`, `admin` | **the only role authority** |
 

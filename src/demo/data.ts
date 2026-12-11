@@ -6,6 +6,8 @@
  * name, record, sale and statistic here is invented for founder evaluation.
  */
 
+import type { ArtistSocials } from '../models/identity';
+
 export type DemoFormat = 'single' | 'ep' | 'album';
 export type Motif = 'sun' | 'waves' | 'bauhaus' | 'type' | 'rings' | 'blocks' | 'arches' | 'dots' | 'grid';
 export type DiscStyle = 'solid' | 'marble' | 'split' | 'clear' | 'splatter';
@@ -54,6 +56,8 @@ export interface DemoArtist {
   home: string;
   bio: string;
   palette: [string, string, string];
+  /** Fictional handles. Shown, never linked: they could collide with real accounts. */
+  socials: ArtistSocials;
 }
 
 export interface DemoRelease {
@@ -80,19 +84,26 @@ export interface DemoRelease {
 export const DEMO_TODAY = '2026-12-05';
 
 export const ARTISTS: DemoArtist[] = [
-  { id: 'juniper-hale', name: 'Juniper Hale', genre: 'Folk & Soul', home: 'Asheville, North Carolina', palette: ['#d9843b', '#3b2a4a', '#f2d7a6'],
+  { id: 'juniper-hale', socials: { instagram: 'https://www.instagram.com/juniperhale', tiktok: 'https://www.tiktok.com/@juniperhale', youtube: 'https://www.youtube.com/@juniperhale', website: 'https://juniperhale.example' },
+    name: 'Juniper Hale', genre: 'Folk & Soul', home: 'Asheville, North Carolina', palette: ['#d9843b', '#3b2a4a', '#f2d7a6'],
     bio: 'Juniper Hale writes small songs about large weather — kitchen-table folk carried by a voice that sounds like it learned to sing in church and unlearned it in bars. Self-produced, mostly live, always in the small hours.' },
-  { id: 'low-meridians', name: 'The Low Meridians', genre: 'Indie Rock', home: 'Leeds, England', palette: ['#8c2f2b', '#e9dcc4', '#2b3a4a'],
+  { id: 'low-meridians', socials: { instagram: 'https://www.instagram.com/thelowmeridians', tiktok: 'https://www.tiktok.com/@thelowmeridians', youtube: 'https://www.youtube.com/@thelowmeridians', website: 'https://lowmeridians.example' },
+    name: 'The Low Meridians', genre: 'Indie Rock', home: 'Leeds, England', palette: ['#8c2f2b', '#e9dcc4', '#2b3a4a'],
     bio: 'Four friends, one rehearsal room above a launderette, and a decade of patient, widescreen guitar records. The Low Meridians make music for the drive home after the party.' },
-  { id: 'odessa-rae', name: 'Odessa Rae', genre: 'R&B / Neo-Soul', home: 'Atlanta, Georgia', palette: ['#b8653a', '#1f2b38', '#e7b98f'],
+  { id: 'odessa-rae', socials: { instagram: 'https://www.instagram.com/odessarae', tiktok: 'https://www.tiktok.com/@odessarae', youtube: 'https://www.youtube.com/@odessarae', website: 'https://odessarae.example' },
+    name: 'Odessa Rae', genre: 'R&B / Neo-Soul', home: 'Atlanta, Georgia', palette: ['#b8653a', '#1f2b38', '#e7b98f'],
     bio: 'Odessa Rae layers warm Rhodes, close harmonies and unhurried grooves into songs that feel like late summer. Every release is recorded to tape before it is anything else.' },
-  { id: 'theo-marchetti', name: 'Theo Marchetti Quartet', genre: 'Jazz', home: 'Chicago, Illinois', palette: ['#1d3557', '#e8dcc0', '#c9973f'],
+  { id: 'theo-marchetti', socials: { website: 'https://marchettiquartet.example' },
+    name: 'Theo Marchetti Quartet', genre: 'Jazz', home: 'Chicago, Illinois', palette: ['#1d3557', '#e8dcc0', '#c9973f'],
     bio: 'Pianist Theo Marchetti leads a working quartet that has held down the same Tuesday residency for nine years. Melodic, swinging, and in no hurry at all.' },
-  { id: 'halcyon-static', name: 'Halcyon Static', genre: 'Electronic / Ambient', home: 'Berlin, Germany', palette: ['#2f6b4f', '#0f1412', '#9fe0b4'],
+  { id: 'halcyon-static', socials: { instagram: 'https://www.instagram.com/halcyonstatic', youtube: 'https://www.youtube.com/@halcyonstatic', website: 'https://halcyonstatic.example' },
+    name: 'Halcyon Static', genre: 'Electronic / Ambient', home: 'Berlin, Germany', palette: ['#2f6b4f', '#0f1412', '#9fe0b4'],
     bio: 'Halcyon Static is the studio name of a sound designer who builds slow, luminous electronic music from modular patches and field recordings of public gardens.' },
-  { id: 'wren-ferrymen', name: 'Wren & the Ferrymen', genre: 'Americana', home: 'Portland, Maine', palette: ['#6b4f2f', '#efe6d2', '#c48a2c'],
+  { id: 'wren-ferrymen', socials: { instagram: 'https://www.instagram.com/wrenandtheferrymen', youtube: 'https://www.youtube.com/@wrenandtheferrymen', website: 'https://wrenferrymen.example' },
+    name: 'Wren & the Ferrymen', genre: 'Americana', home: 'Portland, Maine', palette: ['#6b4f2f', '#efe6d2', '#c48a2c'],
     bio: 'Harmony-heavy Americana from a coastal town, led by Wren Ashby\'s fiddle and a rhythm section that grew up on dance halls.' },
-  { id: 'sol-arden', name: 'Sol Arden', genre: 'Bossa / Latin Jazz', home: 'Lisbon, Portugal', palette: ['#e0b24a', '#16324a', '#f4e6c8'],
+  { id: 'sol-arden', socials: { instagram: 'https://www.instagram.com/solarden', tiktok: 'https://www.tiktok.com/@solarden', youtube: 'https://www.youtube.com/@solarden', website: 'https://solarden.example' },
+    name: 'Sol Arden', genre: 'Bossa / Latin Jazz', home: 'Lisbon, Portugal', palette: ['#e0b24a', '#16324a', '#f4e6c8'],
     bio: 'Guitarist and singer Sol Arden blends bossa nova, fado and late-night jazz. "Mar Abierto" is a debut album, years in the making.' },
 ];
 
@@ -434,4 +445,25 @@ export const pad4 = (n: number) => String(n).padStart(4, '0');
 export const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const fmtDate = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+/** A record side: the tracks cut into one face of the disc. */
+export interface DemoSide { label: string; start: number; tracks: DemoTrack[] }
+
+/** Sides of a release: the first half of the running order on side A, the rest on B. */
+export function sidesOf(r: DemoRelease): DemoSide[] {
+  const half = Math.ceil(r.tracks.length / 2);
+  return [
+    { label: 'A', start: 0, tracks: r.tracks.slice(0, half) },
+    { label: 'B', start: half, tracks: r.tracks.slice(half) },
+  ].filter((side) => side.tracks.length > 0);
+}
+export function sideOfTrack(r: DemoRelease, track: number): DemoSide {
+  const sides = sidesOf(r);
+  return [...sides].reverse().find((side) => track >= side.start) ?? sides[0]!;
+}
+/** "A1", "B3"… */
+export const trackCode = (r: DemoRelease, track: number) => {
+  const side = sideOfTrack(r, track);
+  return `${side.label}${track - side.start + 1}`;
+};
+
 export const totalDuration = (r: DemoRelease) => r.tracks.reduce((a, t) => a + t.duration, 0);

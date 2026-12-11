@@ -139,7 +139,12 @@ Permanent collectible identity on an individual numbered copy (`NumberedCopy.fir
 - Preferences: global `users/{uid}/settings/communication` (in-app on by default;
   push and email off until explicit consent with timestamp — enforced in rules) and
   per-artist `users/{uid}/artistMutes/{artistId}`. Mutes persist without ownership
-  and always win.
+  and always win. Build 02 direction: a purchase turns in-app updates on; the per-artist
+  off switch lives on the artist page (not the Collection); push/email consent is
+  asked once at the first purchase, unticked by default.
+- Artist socials: `ArtistProfile.socials` (Instagram, TikTok, YouTube, website),
+  artist-editable, validated by `validateSocialLink` (https, host per kind, streaming
+  services refused — VinylMode never links to streaming).
 - Release events: `releaseAnnouncements/{id}` (server-written after release
   authorization). Delivery: `users/{uid}/notifications/{announcementId}`. The doc id
   is the announcement id, so a fan who owns several records gets exactly one.

@@ -1,7 +1,17 @@
 .vm-page-transition {
   animation: vm-settle var(--vm-dur) var(--vm-ease) both;
 }
+.vm-page-transition--next { animation-name: vm-slide-next; animation-duration: 360ms; }
+.vm-page-transition--prev { animation-name: vm-slide-prev; animation-duration: 360ms; }
 @keyframes vm-settle {
   from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vm-slide-next {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vm-slide-prev {
+  from { opacity: 0; transform: translateX(-28px); }
   to { opacity: 1; transform: none; }
 }

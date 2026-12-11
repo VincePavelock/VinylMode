@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { artistById, fmtDate, releaseById, variantOf } from '../data';
-import { Sleeve } from '../art/Record';
+import { ArtistMark, Sleeve } from '../art/Record';
 import { useCollectedArtists, useDemo } from '../store';
 
 function Toggle({ checked, onChange, label, note }: { checked: boolean; onChange(v: boolean): void; label: string; note: string }) {
@@ -17,6 +17,9 @@ function Toggle({ checked, onChange, label, note }: { checked: boolean; onChange
     </div>
   );
 }
+
+const fmtListen = (iso: string) =>
+  new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export function ProfileDemo() {
   const d = useDemo();
@@ -61,6 +64,31 @@ export function ProfileDemo() {
         </section>
       )}
 
+      <section className="vm-section" aria-labelledby="aiyc-h">
+        <div className="vm-section__head">
+          <p className="vm-eyebrow">Artists in Your Collection</p>
+          <h2 id="aiyc-h" className="vm-display vm-display--sm">You hear from artists because you own their records.</h2>
+          <p className="vm-section__note">Updates turn on when you buy a record. Turn them off for any artist on their page.</p>
+        </div>
+        <ul className="vm-artist-cards">
+          {[...collected.entries()].map(([id, count]) => {
+            const a = artistById(id);
+            const muted = d.mutes.includes(id);
+            return (
+              <li key={id} className={`vm-artist-card${muted ? ' is-muted' : ''}`}>
+                <Link to={`/artists/${id}`} className="vm-artist-card__link">
+                  <ArtistMark artist={a} size={52} />
+                  <span>
+                    <span className="vm-artist-card__name">{a.name}</span>
+                    <span className="vm-artist-card__meta">{count} {count === 1 ? 'record' : 'records'} · updates {muted ? 'off' : 'on'}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <div className="vm-profile__cols">
         <section className="vm-section" aria-labelledby="pre-h">
           <div className="vm-section__head"><h2 id="pre-h" className="vm-display vm-display--sm">Pre-orders</h2></div>
@@ -71,6 +99,20 @@ export function ProfileDemo() {
               {d.preOrders.map((p) => {
                 const r = releaseById(p.releaseId);
                 return <li key={p.id}><span>{r.title} · {variantOf(r, p.variantId).name}</span><span>Arrives {fmtDate(r.releaseDate)}</span></li>;
+              })}
+            </ul>
+          )}
+          <div className="vm-section__head vm-profile__activity-h">
+            <h2 className="vm-display vm-display--sm">Listening history</h2>
+            <p className="vm-section__note">Only you see this. Each listen adds to a copy's play count.</p>
+          </div>
+          {d.history.length === 0 ? (
+            <p className="vm-quiet-empty">Nothing played yet. Tap a record on your shelf.</p>
+          ) : (
+            <ul className="vm-list">
+              {d.history.slice(0, 12).map((h) => {
+                const r = releaseById(h.releaseId);
+                return <li key={h.id}><span>{r.title} · {artistById(r.artistId).name}</span><span>{fmtListen(h.at)}</span></li>;
               })}
             </ul>
           )}
@@ -88,11 +130,11 @@ export function ProfileDemo() {
             <h2 id="set-h" className="vm-display vm-display--sm">Hearing from your artists</h2>
           </div>
           <div className="vm-panel vm-settings">
-            <Toggle label="In-app updates" note="New releases, pre-orders and premieres from artists you own records by." checked={d.prefs.inApp} onChange={(v) => d.setPref('inApp', v)} />
+            <Toggle label="Artist updates in the app" note="On when you buy a record: new releases, pre-orders and premieres from artists you own records by." checked={d.prefs.inApp} onChange={(v) => d.setPref('inApp', v)} />
             <Toggle label="Email" note="Off until you choose it. Turning it on records your consent." checked={d.prefs.email} onChange={(v) => d.setPref('email', v)} />
             <Toggle label="Push notifications" note="Off until you choose it. Turning it on records your consent." checked={d.prefs.push} onChange={(v) => d.setPref('push', v)} />
             <p className="vm-setting__note">
-              Muted artists ({d.mutes.length}): {d.mutes.length ? d.mutes.map((m) => artistById(m).name).join(', ') : 'none'}. Mute or unmute artists in your <Link to="/">Collection</Link>. Mutes always win, even if you buy their records again. Artists never see your contact details or settings.
+              Artists with updates off ({d.mutes.length}): {d.mutes.length ? d.mutes.map((m) => artistById(m).name).join(', ') : 'none'}. Change this on each artist's page. Turning an artist off always wins, even if you buy another of their records. Artists never see your contact details or settings.
             </p>
           </div>
         </section>

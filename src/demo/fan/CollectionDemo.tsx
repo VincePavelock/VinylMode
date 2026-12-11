@@ -1,167 +1,193 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { WoodShelf } from '../../components/WoodShelf';
-import { artistById, FORMAT_SHORT, releaseById, type DemoCopy, type DemoFormat } from '../data';
-import { ArtistMark, Sleeve, Spine } from '../art/Record';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { artistById, FORMAT_SHORT, releaseById, type DemoCopy } from '../data';
+import { ShelfRecord } from '../art/ShelfRecord';
+import { arrangeShelf, fileName, SHELF_SORTS, type ShelfSort } from '../shelf';
 import { useCollectedArtists, useDemo } from '../store';
+import { usePlayer } from '../audio/PlayerContext';
+import { PulledRecord } from './PulledRecord';
 import { RecordViewer } from './RecordViewer';
+import { useShelfScroll } from './useShelfScroll';
+import './CollectionDemo.css';
 
-type Filter = 'all' | DemoFormat | 'firstPress' | 'sealed';
-type Sort = 'added' | 'artist' | 'title' | 'released' | 'plays';
-
-const FILTERS: [Filter, string][] = [['all', 'All'], ['album', 'Albums'], ['ep', 'EPs'], ['single', 'Singles'], ['firstPress', 'First Press'], ['sealed', 'Sealed']];
-const SHELVES: [DemoFormat, string][] = [['album', '12-inch · Albums'], ['ep', '10-inch · EPs'], ['single', '7-inch · Singles']];
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 function label(c: DemoCopy) {
   const r = releaseById(c.releaseId);
   return `${r.title} by ${artistById(r.artistId).name}, ${FORMAT_SHORT[r.format]}${c.firstPress ? ', First Press' : ''}${c.sealed ? ', sealed' : ''}`;
 }
 
+/**
+ * Collection: the whole screen is the record room. Slide along the shelf; the
+ * record nearest the middle is drawn out and stood on the ledge. One tap on any
+ * record plays it.
+ */
 export function CollectionDemo() {
-  const { collection, mutes, toggleMute } = useDemo();
+  const { collection } = useDemo();
   const collected = useCollectedArtists();
+  const player = usePlayer();
+  const navigate = useNavigate();
+  const [sort, setSort] = useState<ShelfSort>('artist');
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [sort, setSort] = useState<Sort>('added');
-  const [open, setOpen] = useState<DemoCopy | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [pulling, setPulling] = useState<string | null>(null);
 
-  const list = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const out = collection.filter((c) => {
+    if (!q) return collection;
+    return collection.filter((c) => {
       const r = releaseById(c.releaseId);
       const a = artistById(r.artistId);
-      if (q && !`${r.title} ${a.name} ${a.genre} ${r.label} ${r.tracks.map((t) => t.title).join(' ')}`.toLowerCase().includes(q)) return false;
-      if (filter === 'firstPress') return !!c.firstPress;
-      if (filter === 'sealed') return c.sealed;
-      if (filter !== 'all') return r.format === filter;
-      return true;
+      return `${r.title} ${a.name} ${a.genre} ${r.label} ${r.tracks.map((t) => t.title).join(' ')}`.toLowerCase().includes(q);
     });
-    const key = (c: DemoCopy) => {
-      const r = releaseById(c.releaseId);
-      return { added: c.acquiredAt, artist: artistById(r.artistId).name, title: r.title, released: r.releaseDate, plays: String(c.playCount).padStart(5, '0') }[sort];
-    };
-    out.sort((a, b) => (sort === 'added' || sort === 'released' || sort === 'plays' ? key(b).localeCompare(key(a)) : key(a).localeCompare(key(b))));
-    return out;
-  }, [collection, query, filter, sort]);
+  }, [collection, query]);
+  const groups = useMemo(() => arrangeShelf(filtered, sort), [filtered, sort]);
+  const flat = useMemo(() => groups.flatMap((g) => g.copies), [groups]);
+  const shelf = useShelfScroll(flat.length);
+  const { scrollToItem } = shelf;
+  const focused = flat[shelf.focus];
 
-  const recent = [...collection].sort((a, b) => b.acquiredAt.localeCompare(a.acquiredAt)).slice(0, 4);
-  const fpCount = collection.filter((c) => c.firstPress).length;
-  const filtering = query.trim() !== '' || filter !== 'all';
+  // A new arrangement starts at the beginning of the shelf.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    scrollToItem(0, false);
+  }, [sort, query, scrollToItem]);
+
+  // Almanac: A–Z when the shelf is alphabetical, otherwise its sections.
+  const almanac = useMemo(() => {
+    if (sort === 'artist' || sort === 'title') {
+      const key = (c: DemoCopy) => {
+        const r = releaseById(c.releaseId);
+        return fileName(sort === 'artist' ? artistById(r.artistId).name : r.title).charAt(0).toUpperCase();
+      };
+      return LETTERS.map((l) => ({ label: l, index: flat.findIndex((c) => key(c) === l) }));
+    }
+    let i = 0;
+    return groups.map((g) => { const at = i; i += g.copies.length; return { label: g.label, index: at }; });
+  }, [sort, flat, groups]);
+
+  const play = (c: DemoCopy) => {
+    if (shelf.consumeDrag()) return;
+    // Start within the tap (browsers require it for sound), then follow the record to Now Playing.
+    player.load({ releaseId: c.releaseId, variantId: c.variantId, copyId: c.id, track: 0 });
+    setPulling(c.id);
+    window.setTimeout(() => navigate('/player'), 260);
+  };
+
+  const onShelfKey = (e: KeyboardEvent, i: number) => {
+    const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? flat.length - 1 : null;
+    if (to === null || to < 0 || to >= flat.length) return;
+    e.preventDefault();
+    shelf.items.current[to]?.focus({ preventScroll: true });
+  };
+
+  // Slide a finger down the almanac to scan through it.
+  const almanacRef = useRef<HTMLDivElement>(null);
+  const scanning = useRef(false);
+  const scanTo = (clientY: number) => {
+    const el = almanacRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const k = Math.max(0, Math.min(almanac.length - 1, Math.floor(((clientY - rect.top) / rect.height) * almanac.length)));
+    const entry = almanac.slice(k).find((a) => a.index >= 0) ?? [...almanac].reverse().find((a) => a.index >= 0);
+    if (entry) scrollToItem(entry.index, false);
+  };
+  const onScanDown = (e: ReactPointerEvent) => { if (e.pointerType !== 'mouse') { scanning.current = true; almanacRef.current?.setPointerCapture(e.pointerId); scanTo(e.clientY); } };
+  const onScanMove = (e: ReactPointerEvent) => { if (scanning.current) scanTo(e.clientY); };
+
+  const fp = collection.filter((c) => c.firstPress).length;
+  const sealed = collection.filter((c) => c.sealed).length;
+  const openCopy = openId ? collection.find((c) => c.id === openId) : undefined;
+  let idx = -1;
 
   return (
-    <div className="vm-collection">
-      <header className="vm-page-head">
-        <p className="vm-eyebrow">My Shelf</p>
-        <h1 className="vm-display vm-display--lg">Your collection</h1>
-        <p className="vm-collection__stats">
-          <span><strong>{collection.length}</strong> records</span>
-          <span><strong>{collected.size}</strong> artists</span>
-          <span><strong>{fpCount}</strong> First Press</span>
-          <span><strong>{collection.filter((c) => c.sealed).length}</strong> still sealed</span>
+    <div className="vm-room">
+      <h1 className="vm-visually-hidden">Your collection</h1>
+      <div className="vm-room__bar">
+        <p className="vm-room__counts">
+          {collection.length} records · {collected.size} artists · {fp} First Press · {sealed} still sealed
         </p>
-      </header>
-
-      {!filtering && (
-        <section className="vm-shelf-section" aria-labelledby="recent-h">
-          <h2 id="recent-h" className="vm-shelf-label">Recently added</h2>
-          <WoodShelf label="Recently added records, facing out">
-            <div className="vm-faceout">
-              {recent.map((c, i) => {
-                const r = releaseById(c.releaseId);
-                return (
-                  <button key={c.id} type="button" className="vm-faceout__item" style={{ ['--lean' as string]: `${[-2.5, 1.5, -1, 2][i]}deg` }}
-                    onClick={() => setOpen(c)} aria-label={`Open ${label(c)}`}>
-                    <Sleeve release={r} sealed={c.sealed} />
-                  </button>
-                );
-              })}
-            </div>
-          </WoodShelf>
-        </section>
-      )}
-
-      <div className="vm-toolbar" role="search">
-        <label className="vm-search">
-          <span className="vm-visually-hidden">Search your collection</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search artists, records, songs" />
-        </label>
-        <div className="vm-chips" role="group" aria-label="Filter">
-          {FILTERS.map(([id, text]) => (
-            <button key={id} type="button" className={`vm-chip${filter === id ? ' is-active' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}>{text}</button>
-          ))}
+        <div className="vm-room__tools">
+          {searching ? (
+            <label className="vm-room__search">
+              <span className="vm-visually-hidden">Search your collection</span>
+              <input type="search" autoFocus value={query} placeholder="Artists, records, songs" onChange={(e) => setQuery(e.target.value)}
+                onBlur={() => { if (!query.trim()) setSearching(false); }}
+                onKeyDown={(e) => { if (e.key === 'Escape') { setQuery(''); setSearching(false); } }} />
+            </label>
+          ) : (
+            <button type="button" className="vm-room__icon" aria-label="Search your collection" onClick={() => setSearching(true)}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+            </button>
+          )}
+          <label className="vm-room__sort">
+            <span className="vm-visually-hidden">Arrange the shelf by</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as ShelfSort)}>
+              {SHELF_SORTS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+            </select>
+          </label>
         </div>
-        <label className="vm-select">
-          <span>Sort</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="added">Recently added</option>
-            <option value="artist">Artist A–Z</option>
-            <option value="title">Title A–Z</option>
-            <option value="released">Release date</option>
-            <option value="plays">Most played</option>
-          </select>
-        </label>
       </div>
 
-      {list.length === 0 && <p className="vm-quiet-empty">No records on your shelves match that.</p>}
-
-      <div className="vm-shelves">
-        {SHELVES.map(([fmt, title]) => {
-          const items = list.filter((c) => releaseById(c.releaseId).format === fmt);
-          if (!items.length) return null;
-          return (
-            <section key={fmt} className={`vm-shelf-section vm-shelf-section--${fmt}`} aria-label={title}>
-              <h2 className="vm-shelf-label">{title} <span>{items.length}</span></h2>
-              <WoodShelf label={`${title} shelf`}>
-                <div className="vm-spines">
-                  {items.slice(1).map((c) => (
-                    <button key={c.id} type="button" className="vm-spine-btn" onClick={() => setOpen(c)} aria-label={`Open ${label(c)}`} title={label(c)}>
-                      <Spine release={releaseById(c.releaseId)} sealed={c.sealed} firstPress={!!c.firstPress} />
-                    </button>
-                  ))}
-                  {items[0] && (
-                    <button type="button" className="vm-spines__front" onClick={() => setOpen(items[0]!)} aria-label={`Open ${label(items[0])}`}>
-                      <Sleeve release={releaseById(items[0].releaseId)} sealed={items[0].sealed} bare />
-                    </button>
-                  )}
-                </div>
-              </WoodShelf>
-            </section>
-          );
-        })}
-      </div>
-
-      <section className="vm-section" aria-labelledby="aiyc-h">
-        <div className="vm-section__head">
-          <p className="vm-eyebrow">Artists in Your Collection</p>
-          <h2 id="aiyc-h" className="vm-display vm-display--sm">You hear from artists because you own their records.</h2>
-        </div>
-        <ul className="vm-artist-cards">
-          {[...collected.entries()].map(([id, count]) => {
-            const a = artistById(id);
-            const muted = mutes.includes(id);
-            return (
-              <li key={id} className={`vm-artist-card${muted ? ' is-muted' : ''}`}>
-                <Link to={`/artists/${id}`} className="vm-artist-card__link">
-                  <ArtistMark artist={a} size={52} />
-                  <span>
-                    <span className="vm-artist-card__name">{a.name}</span>
-                    <span className="vm-artist-card__meta">{count} {count === 1 ? 'record' : 'records'} · {a.genre}</span>
-                  </span>
-                </Link>
-                <button type="button" className="vm-mute" role="switch" aria-checked={!muted} onClick={() => toggleMute(id)}
-                  aria-label={`Updates from ${a.name}`}>
-                  <span className="vm-mute__track"><span className="vm-mute__thumb" /></span>
-                  <span className="vm-mute__text">{muted ? 'Muted' : 'Updates on'}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      <section className="vm-room__ledge" aria-label="Record drawn from the shelf">
+        {focused ? (
+          <PulledRecord key={focused.id} copy={focused} settled={shelf.settled}
+            onPlay={() => play(focused)} onOpen={() => setOpenId(focused.id)} />
+        ) : (
+          <p className="vm-room__empty">{query ? 'No records on your shelf match that.' : 'Your shelf is empty.'}</p>
+        )}
       </section>
 
-      {open && <RecordViewer copy={collection.find((c) => c.id === open.id) ?? open} onClose={() => setOpen(null)} />}
+      <div className="vm-room__shelf">
+        <div className="vm-room__scroller" ref={shelf.scroller} data-swipe-ignore role="list" aria-label="Records on your shelf">
+          {flat.length > 0 && <span className="vm-room__bookend" aria-hidden="true" />}
+          {groups.map((g) => (
+            <Fragment key={g.label || 'all'}>
+              {g.label && (
+                <span className="vm-room__divider" role="presentation">
+                  <span className="vm-room__divider-tab">{g.label}</span>
+                </span>
+              )}
+              {g.copies.map((c) => {
+                const i = ++idx;
+                return (
+                  <span key={c.id} role="listitem" className="vm-room__slot">
+                    <ShelfRecord
+                      ref={(el) => { shelf.items.current[i] = el; }}
+                      copy={c}
+                      focused={i === shelf.focus}
+                      pulling={pulling === c.id}
+                      aria-label={`Play ${label(c)}`}
+                      title={label(c)}
+                      onClick={() => play(c)}
+                      onFocus={() => scrollToItem(i)}
+                      onKeyDown={(e) => onShelfKey(e, i)}
+                    />
+                  </span>
+                );
+              })}
+            </Fragment>
+          ))}
+          {flat.length > 0 && <span className="vm-room__bookend" aria-hidden="true" />}
+        </div>
+        <div className="vm-room__board" aria-hidden="true" />
+      </div>
+
+      <div className="vm-almanac" ref={almanacRef} role="navigation" aria-label="Jump along the shelf"
+        onPointerDown={onScanDown} onPointerMove={onScanMove}
+        onPointerUp={() => { scanning.current = false; }} onPointerCancel={() => { scanning.current = false; }}
+        data-swipe-ignore data-long={almanac.length > 8 ? 'true' : undefined}>
+        {almanac.map((a) => (
+          <button key={a.label} type="button" disabled={a.index < 0} onClick={() => scrollToItem(a.index)}
+            aria-label={`Jump to ${a.label}`}>
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      {openCopy && <RecordViewer copy={openCopy} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
-

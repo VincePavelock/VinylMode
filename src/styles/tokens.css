@@ -1,6 +1,8 @@
 /*
  * VinylMode design tokens. Every colour, type and spacing decision lives here.
- * One accent only (amber). No neon, no glassmorphism, no decorative gradients.
+ * One accent only (amber). No neon, no decorative gradients.
+ * Build 02: light and dark follow the device setting. Translucent "glass" is
+ * allowed only for floating navigation and the mini-player (--vm-glass-*).
  */
 :root {
   /* Room */
@@ -57,7 +59,55 @@
   --vm-header-h: 72px;
   --vm-bottom-nav-h: 64px;
 
+  /* Glass: floating navigation and mini-player only */
+  --vm-glass: rgb(36 29 24 / 0.62);
+  --vm-glass-strong: rgb(46 38 32 / 0.78);
+  --vm-glass-line: rgb(255 244 228 / 0.10);
+  --vm-glass-highlight: rgb(255 244 228 / 0.10);
+  --vm-glass-shadow: 0 12px 40px -10px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.25);
+  --vm-glass-blur: blur(22px) saturate(1.6);
+
+  /* Room (Collection): back wall and shelf boards */
+  --vm-room-wall: #3a2617;
+  --vm-room-wall-deep: #24170e;
+  --vm-room-board: #6f4a30;
+  --vm-room-board-front: #4b2f1c;
+  --vm-room-ink: #f2ede4;
+  --vm-room-ink-muted: rgb(242 237 228 / 0.66);
+
   /* Motion */
   --vm-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --vm-dur: 280ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --vm-bg: #f3eee6;            /* warm paper */
+    --vm-bg-raised: #fbf8f3;
+    --vm-bg-sunken: #e9e2d6;
+    --vm-line: #e0d6c7;
+    --vm-line-strong: #cbbfad;
+
+    --vm-text: #1e1813;
+    --vm-text-muted: #6a5f54;
+    --vm-text-faint: #93887b;
+
+    --vm-accent: #a8772a;        /* deeper amber for contrast on paper */
+    --vm-accent-hover: #93661f;
+    --vm-accent-ink: #fffaf0;
+
+    --vm-glass: rgb(252 249 244 / 0.66);
+    --vm-glass-strong: rgb(252 249 244 / 0.84);
+    --vm-glass-line: rgb(60 40 20 / 0.10);
+    --vm-glass-highlight: rgb(60 40 20 / 0.07);
+    --vm-glass-shadow: 0 12px 36px -12px rgb(60 40 20 / 0.35), 0 2px 6px rgb(60 40 20 / 0.10);
+
+    /* Oak in daylight */
+    --vm-room-wall: #b48a62;
+    --vm-room-wall-deep: #8f6942;
+    --vm-room-board: #c29a6c;
+    --vm-room-board-front: #9c7448;
+    --vm-room-ink: #1e140c;
+    --vm-room-ink-muted: rgb(30 20 12 / 0.7);
+  }
 }

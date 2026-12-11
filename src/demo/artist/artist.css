@@ -142,7 +142,7 @@
 .vm-field > span, .vm-field > legend { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--vm-text-muted); padding: 0; margin-bottom: 0.4rem; }
 .vm-field input, .vm-field select, .vm-field textarea, .vm-masters input, .vm-price input {
   min-height: 44px; padding: 0.5rem 0.75rem; background: var(--vm-bg-raised); color: var(--vm-text); border: 1px solid var(--vm-line-strong);
-  border-radius: var(--vm-radius); font: inherit; font-size: var(--vm-text-sm); color-scheme: dark;
+  border-radius: var(--vm-radius); font: inherit; font-size: var(--vm-text-sm);
 }
 .vm-field input:focus, .vm-field select:focus, .vm-field textarea:focus, .vm-masters input:focus { outline: none; border-color: var(--vm-accent); }
 .vm-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -191,3 +191,28 @@
 .vm-console__main { min-width: 0; overflow-x: clip; }
 .vm-section + .vm-chart-grid { margin-top: 1.25rem; }
 @media (max-width: 520px) { .vm-upcoming { grid-template-columns: 80px 1fr; } }
+
+/* Original / VinylMode switch (artist audition) */
+.vm-mode { display: grid; gap: 0.6rem; }
+.vm-mode__switch { display: inline-flex; justify-self: start; padding: 3px; border: 1px solid var(--vm-line-strong); border-radius: 999px; }
+.vm-mode__switch button {
+  min-height: 38px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: none; cursor: pointer;
+  font-size: var(--vm-text-sm); font-weight: 600; letter-spacing: 0.03em; color: var(--vm-text-muted);
+}
+.vm-mode__switch button.is-active { background: var(--vm-accent); color: var(--vm-accent-ink); }
+.vm-mode__note { font-size: 0.8rem; color: var(--vm-text-muted); max-width: 34rem; }
+.vm-mode__note strong { color: var(--vm-text); font-weight: 600; }
+
+/* Artist page links */
+.vm-links { display: grid; gap: 0.5rem; max-width: 40rem; }
+.vm-links__note { font-size: var(--vm-text-sm); color: var(--vm-text-muted); }
+.vm-links form { display: grid; gap: 0.75rem; margin-top: 0.5rem; }
+.vm-links__field { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.25rem 0.75rem; font-size: var(--vm-text-sm); }
+.vm-links__field input {
+  min-height: 42px; padding: 0 0.75rem; border-radius: var(--vm-radius); border: 1px solid var(--vm-line-strong);
+  background: var(--vm-bg-sunken); color: var(--vm-text); font: inherit; font-size: var(--vm-text-sm);
+}
+.vm-links__field input[aria-invalid='true'] { border-color: #c0603f; }
+.vm-links__field em { grid-column: 2; font-style: normal; font-size: 0.75rem; color: #d77a5a; }
+.vm-links__actions { display: flex; align-items: center; gap: 1rem; font-size: var(--vm-text-sm); color: var(--vm-text-muted); }
+.vm-links__actions a { color: var(--vm-accent); }

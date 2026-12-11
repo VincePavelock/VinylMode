@@ -5,10 +5,8 @@
   max-width: var(--vm-content-max);
   margin-inline: auto;
   padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 2.5rem);
-  padding-bottom: calc(var(--vm-bottom-nav-h) + env(safe-area-inset-bottom) + 2rem);
-}
-@media (min-width: 860px) {
-  .vm-fan__main { padding-bottom: var(--vm-space-8); }
+  /* clear the floating tab bar */
+  padding-bottom: calc(var(--vm-bottom-nav-h) + env(safe-area-inset-bottom) + 3rem);
 }
 .vm-skip {
   position: absolute;

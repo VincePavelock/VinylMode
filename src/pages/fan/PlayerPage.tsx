@@ -1,12 +1,13 @@
 import { ButtonLink } from '../../components/Button';
+import { Disc } from '../../components/Disc';
 import { EmptyState } from '../../components/EmptyState';
-import { Turntable } from '../../components/Turntable';
 import { Display, Eyebrow } from '../../components/Typography';
+import './PlayerPage.css';
 
 /**
- * Now Playing — empty deck. The playable experience (spinning record, tonearm,
- * needle drop, Original ⇄ VinylMode comparison, mini-player) is Build 06.
- * This page performs no audio playback or processing.
+ * Now Playing — empty. Build 02 direction: the record is the hero, no turntable
+ * graphic. The playable experience arrives with Build 06. This page performs no
+ * audio playback or processing.
  */
 export function PlayerPage() {
   return (
@@ -23,7 +24,9 @@ export function PlayerPage() {
           </ButtonLink>
         }
       >
-        <Turntable />
+        <div className="vm-player-empty__disc">
+          <Disc appearance={{ size: 12, rpm: 33, material: { kind: 'solid', color: '#141110', finish: 'gloss' } }} />
+        </div>
       </EmptyState>
     </div>
   );

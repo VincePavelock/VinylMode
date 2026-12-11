@@ -1,0 +1,16 @@
+/* Fan shell for the prototype: slim header, floating glass tab bar and mini-player. */
+.vm-demo-fan { --vm-header-h: 58px; }
+.vm-demo-fan .vm-fan-header {
+  background: color-mix(in srgb, var(--vm-bg) 82%, transparent);
+  -webkit-backdrop-filter: var(--vm-glass-blur);
+  backdrop-filter: var(--vm-glass-blur);
+}
+.vm-demo-fan .vm-fan__main { padding-bottom: calc(var(--vm-float-h) + 2rem); }
+
+/* full-bleed screens: banner + header + screen exactly fill the viewport */
+body:has(.vm-demo-fan.is-bleed) { overflow: hidden; }
+#root:has(.vm-demo-fan.is-bleed) { height: 100dvh; display: flex; flex-direction: column; }
+.vm-demo-fan.is-bleed { flex: 1; min-height: 0; }
+.vm-fan.vm-demo-fan.is-bleed { min-height: 0; }
+.vm-demo-fan.is-bleed .vm-fan__main { max-width: none; min-height: 0; padding: 0; overflow: hidden; }
+.vm-demo-fan.is-bleed .vm-page-transition { height: 100%; }

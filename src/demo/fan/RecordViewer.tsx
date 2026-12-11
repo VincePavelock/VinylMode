@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { artistById, FORMAT_LABEL, fmtDate, fmtTime, pad4, releaseById, variantOf, type DemoCopy } from '../data';
-import { BackCover } from '../art/CoverArt';
-import { Sleeve, Vinyl } from '../art/Record';
+import { artistById, FORMAT_LABEL, fmtDate, pad4, releaseById, variantOf, type DemoCopy } from '../data';
+import { BackCover, CoverArt } from '../art/CoverArt';
+import { Vinyl } from '../art/Record';
 import { useDemo } from '../store';
 import { usePlayer } from '../audio/PlayerContext';
 import { PlayGlyph } from './Controls';
+import './RecordViewer.css';
 
-type Tab = 'notes' | 'tracks' | 'credits' | 'lyrics' | 'provenance';
+type View = 'front' | 'back' | 'inside';
 
 const FP_REASON = {
   first_24_hours: 'Bought within 24 hours of release',
   first_100_owners: 'Among the first 100 owners of this release',
 };
+const ORIGIN = { purchase: 'Original purchase', pre_order: 'Pre-order', resale: 'Bought from a collector', gift: 'Received as a gift' };
 
-/** A record pulled from the shelf: sleeve, disc sliding out, and everything printed on and in the jacket. */
+/**
+ * The record as an object: turn the jacket over to read the back, open the
+ * gatefold to find the liner notes and this copy's numbered insert, and pull the
+ * disc from the sleeve to play it.
+ */
 export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () => void }) {
   const r = releaseById(copy.releaseId);
   const v = variantOf(r, copy.variantId);
@@ -23,13 +29,15 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
   const { unseal } = useDemo();
   const player = usePlayer();
   const navigate = useNavigate();
-  const [flipped, setFlipped] = useState(false);
-  const [out, setOut] = useState(false);
-  const [tab, setTab] = useState<Tab>('notes');
+  const [view, setView] = useState<View>('front');
+  const [discOut, setDiscOut] = useState(false);
+  const [drag, setDrag] = useState(0);
+  const [fit, setFit] = useState(1);
+  const dragStart = useRef<number | null>(null);
+  const objRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const hasLyrics = r.tracks.some((t) => t.lyrics);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -39,125 +47,138 @@ export function RecordViewer({ copy, onClose }: { copy: DemoCopy; onClose: () =>
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, []);
-  // The record slides out of its sleeve shortly after it is pulled from the shelf.
+  // The disc eases out of the sleeve once the jacket is facing you.
   useEffect(() => {
-    if (copy.sealed) return;
-    const t = window.setTimeout(() => setOut(true), 420);
+    if (view !== 'front' || copy.sealed) { setDiscOut(false); return; }
+    const t = window.setTimeout(() => setDiscOut(true), 380);
     return () => window.clearTimeout(t);
-  }, [copy.id, copy.sealed]);
+  }, [view, copy.sealed]);
+  // An open gatefold is twice as wide: scale it to the screen.
+  useEffect(() => {
+    const measure = () => {
+      const s = objRef.current?.offsetWidth ?? 400;
+      setFit(Math.min(1, (window.innerWidth * 0.94) / (s * 2)));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
-  const play = (track = 0) => {
-    player.load({ releaseId: r.id, variantId: v.id, copyId: copy.id, track });
+  const play = () => {
+    player.load({ releaseId: r.id, variantId: v.id, copyId: copy.id, track: 0 });
     onClose();
     navigate('/player');
   };
+  const open = (next: View) => {
+    if (next === 'inside' && copy.sealed) unseal(copy.id);
+    setView(next);
+  };
 
-  const tabs: [Tab, string][] = [['notes', 'Liner notes'], ['tracks', 'Tracklist'], ['credits', 'Credits'], ...(hasLyrics ? [['lyrics', 'Lyrics'] as [Tab, string]] : []), ['provenance', 'Provenance']];
+  // Drag the jacket sideways to turn it over.
+  const onDown = (e: ReactPointerEvent) => {
+    if (view === 'inside' || e.button !== 0) return;
+    dragStart.current = e.clientX;
+  };
+  const onMove = (e: ReactPointerEvent) => {
+    if (dragStart.current === null) return;
+    const dx = e.clientX - dragStart.current;
+    if (!drag && Math.abs(dx) < 8) return;
+    // Capture only once it is clearly a drag, so a tap on the disc still plays.
+    const el = e.currentTarget as HTMLElement;
+    if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
+    setDrag(Math.max(-180, Math.min(180, dx * 0.6)) || 0.01);
+  };
+  const onUp = () => {
+    if (dragStart.current === null) return;
+    dragStart.current = null;
+    if (Math.abs(drag) > 70) setView((cur) => (cur === 'front' ? 'back' : 'front'));
+    setDrag(0);
+  };
+
+  const style = { '--fit': fit, '--drag': `${drag}deg` } as CSSProperties;
+  const half = Math.ceil(r.tracks.length / 2);
 
   return createPortal(
-    <div className="vm-viewer" role="dialog" aria-modal="true" aria-label={`${r.title} by ${artist.name}`}>
-      <div className="vm-viewer__backdrop" onClick={onClose} />
-      <div className="vm-viewer__panel">
-        <button ref={closeRef} type="button" className="vm-viewer__close" onClick={onClose} aria-label="Return record to the shelf">
+    <div className="vm-objview" role="dialog" aria-modal="true" aria-label={`${r.title} by ${artist.name}`}>
+      <div className="vm-objview__backdrop" onClick={onClose} />
+      <header className="vm-objview__head">
+        <div>
+          <p className="vm-objview__title">{r.title}</p>
+          <Link to={`/artists/${artist.id}`} className="vm-objview__artist" onClick={onClose}>{artist.name}</Link>
+        </div>
+        <button ref={closeRef} type="button" className="vm-objview__close" onClick={onClose} aria-label="Put the record back on the shelf">
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <div className="vm-viewer__stage">
-          <div className={`vm-viewer__record${out ? ' is-out' : ''}`}>
-            <div className="vm-viewer__disc"><Vinyl release={r} variant={v} /></div>
-            <div className={`vm-viewer__flip${flipped ? ' is-flipped' : ''}`}>
-              <div className="vm-viewer__face vm-viewer__face--front">
-                <Sleeve release={r} sealed={copy.sealed} firstPress={copy.firstPress ? { serial: copy.serial, editionSize: v.editionSize } : null} />
-              </div>
-              <div className="vm-viewer__face vm-viewer__face--back">
-                <div className="vm-sleeve"><div className="vm-sleeve__art"><BackCover release={r} /></div></div>
-              </div>
+      </header>
+
+      <div className="vm-objview__stage">
+        <div ref={objRef} className={`vm-obj${drag ? ' is-dragging' : ''}`} data-view={view} style={style}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <button type="button" className={`vm-obj__disc${discOut ? ' is-out' : ''}`} onClick={play}
+            aria-label={`Play ${r.title}`} tabIndex={discOut ? 0 : -1}>
+            <Vinyl release={r} variant={v} />
+          </button>
+          <div className="vm-obj__book">
+            <div className="vm-obj__base">
+              <section className="vm-obj__face vm-obj__face--inner-right" aria-hidden={view !== 'inside'}>
+                <div className="vm-obj__insert">
+                  <p className="vm-obj__kicker">This copy</p>
+                  <p className="vm-obj__serial">No. {pad4(copy.serial)} <span>of {pad4(v.editionSize)}</span></p>
+                  {copy.firstPress && (
+                    <p className="vm-obj__fp"><span className="vm-fp-mark">First Press</span> {FP_REASON[copy.firstPress.reason]}, {fmtDate(copy.firstPress.qualifiedAt)}. Permanent; it stays with this copy if gifted or resold.</p>
+                  )}
+                  <dl className="vm-obj__facts">
+                    <div><dt>Edition</dt><dd>{v.name}</dd></div>
+                    <div><dt>Condition</dt><dd>{copy.sealed ? 'Sealed' : `Played ${copy.playCount}×`}</dd></div>
+                    <div><dt>Released</dt><dd>{fmtDate(r.releaseDate)}</dd></div>
+                    <div><dt>Label</dt><dd>{r.label} · {r.catalog}</dd></div>
+                  </dl>
+                  <ol className="vm-obj__prov">
+                    {copy.provenance.map((p, i) => <li key={i}>{fmtDate(p.date)} · {p.owner} · {ORIGIN[p.type]}</li>)}
+                  </ol>
+                </div>
+                <dl className="vm-obj__credits">
+                  {r.credits.map(([k, val]) => <div key={k}><dt>{k}</dt><dd>{val}</dd></div>)}
+                </dl>
+              </section>
+              <section className="vm-obj__face vm-obj__face--back" aria-hidden={view !== 'back'}>
+                <BackCover release={r} />
+              </section>
+            </div>
+            <div className="vm-obj__leaf">
+              <section className="vm-obj__face vm-obj__face--front" aria-hidden={view !== 'front'}>
+                <CoverArt release={r} />
+                {copy.sealed && <span className="vm-sleeve__wrap" aria-hidden="true" />}
+              </section>
+              <section className="vm-obj__face vm-obj__face--inner-left" aria-hidden={view !== 'inside'}>
+                <p className="vm-obj__kicker">Liner notes</p>
+                <p className="vm-obj__notes">{r.linerNotes}</p>
+                <p className="vm-obj__sides">
+                  {r.tracks.map((t, i) => (
+                    <span key={t.title}><b>{i < half ? `A${i + 1}` : `B${i + 1 - half}`}</b> {t.title}</span>
+                  ))}
+                </p>
+              </section>
             </div>
           </div>
-          <div className="vm-viewer__stage-actions">
-            <button type="button" className="vm-chip" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
-              {flipped ? 'Front cover' : 'Back cover'}
+        </div>
+        <p className="vm-objview__plate">
+          {FORMAT_LABEL[r.format]} · {v.name} · No. {pad4(copy.serial)} / {pad4(v.editionSize)}
+          {copy.firstPress && <> · <span className="vm-fp-mark">First Press</span></>}
+        </p>
+      </div>
+
+      <div className="vm-objview__controls">
+        <div className="vm-objview__views" role="group" aria-label="Look at">
+          {(['front', 'back', 'inside'] as View[]).map((x) => (
+            <button key={x} type="button" aria-pressed={view === x} className={view === x ? 'is-active' : ''} onClick={() => open(x)}>
+              {{ front: 'Front', back: 'Back', inside: 'Open' }[x]}
             </button>
-            {!copy.sealed && (
-              <button type="button" className="vm-chip" onClick={() => setOut((o) => !o)} aria-pressed={out}>
-                {out ? 'Slide record in' : 'Slide record out'}
-              </button>
-            )}
-          </div>
+          ))}
         </div>
-
-        <div className="vm-viewer__info">
-          <p className="vm-eyebrow">{FORMAT_LABEL[r.format]} · {v.name}</p>
-          <h2 className="vm-display vm-display--md">{r.title}</h2>
-          <Link to={`/artists/${artist.id}`} className="vm-viewer__artist" onClick={onClose}>{artist.name}</Link>
-
-          <dl className="vm-facts">
-            <div><dt>Copy</dt><dd>No. {pad4(copy.serial)} of {pad4(v.editionSize)}</dd></div>
-            <div><dt>Condition</dt><dd>{copy.sealed ? 'Sealed' : `Played ${copy.playCount} ${copy.playCount === 1 ? 'time' : 'times'}`}</dd></div>
-            <div><dt>Released</dt><dd>{fmtDate(r.releaseDate)}</dd></div>
-            <div><dt>Label</dt><dd>{r.label} · {r.catalog}</dd></div>
-          </dl>
-
-          {copy.firstPress && (
-            <div className="vm-fp-note">
-              <span className="vm-fp-mark">First Press</span>
-              <p>{FP_REASON[copy.firstPress.reason]} · {fmtDate(copy.firstPress.qualifiedAt)}. The mark is permanent and stays with this copy if it is gifted or resold.</p>
-            </div>
-          )}
-
-          <div className="vm-viewer__actions">
-            {copy.sealed ? (
-              <>
-                <button type="button" className="vm-button vm-button--primary" onClick={() => play()}><span>Unseal &amp; play</span><PlayGlyph playing={false} size={16} /></button>
-                <button type="button" className="vm-button vm-button--secondary" onClick={() => { unseal(copy.id); setOut(true); }}><span>Unseal</span></button>
-              </>
-            ) : (
-              <button type="button" className="vm-button vm-button--primary" onClick={() => play()}><span>Play record</span><PlayGlyph playing={false} size={16} /></button>
-            )}
-          </div>
-
-          <div className="vm-tabs" role="tablist" aria-label="Inside the sleeve">
-            {tabs.map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>{label}</button>
-            ))}
-          </div>
-          <div className="vm-tabpanel" role="tabpanel">
-            {tab === 'notes' && <p className="vm-notes">{r.linerNotes}</p>}
-            {tab === 'tracks' && (
-              <ol className="vm-tracks">
-                {r.tracks.map((t, i) => (
-                  <li key={t.title}>
-                    <button type="button" onClick={() => play(i)}>
-                      <span className="vm-tracks__n">{i < Math.ceil(r.tracks.length / 2) ? 'A' : 'B'}{i < Math.ceil(r.tracks.length / 2) ? i + 1 : i + 1 - Math.ceil(r.tracks.length / 2)}</span>
-                      <span className="vm-tracks__t">{t.title}</span>
-                      <span className="vm-tracks__d">{fmtTime(t.duration)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {tab === 'credits' && (
-              <dl className="vm-credits">{r.credits.map(([k, val]) => <div key={k}><dt>{k}</dt><dd>{val}</dd></div>)}</dl>
-            )}
-            {tab === 'lyrics' && (
-              <div className="vm-lyrics">
-                {r.tracks.filter((t) => t.lyrics).map((t) => (
-                  <section key={t.title}><h3>{t.title}</h3><p>{t.lyrics}</p></section>
-                ))}
-              </div>
-            )}
-            {tab === 'provenance' && (
-              <ol className="vm-provenance">
-                {copy.provenance.map((p, i) => (
-                  <li key={i}>
-                    <span className="vm-provenance__date">{fmtDate(p.date)}</span>
-                    <span>{p.owner} · {{ purchase: 'Original purchase', pre_order: 'Pre-order', resale: 'Bought from a collector', gift: 'Received as a gift' }[p.type]}
-                      {i === 0 && copy.firstPress ? ' · First Press awarded' : ''}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </div>
+        <button type="button" className="vm-objview__play" onClick={play}>
+          <PlayGlyph playing={false} size={16} /><span>{copy.sealed ? 'Unseal & play' : 'Play'}</span>
+        </button>
       </div>
     </div>,
     document.body,

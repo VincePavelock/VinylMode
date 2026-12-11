@@ -1,0 +1,179 @@
+/* ---------- Collection: the record room fills the screen ---------- */
+.vm-room {
+  --shelf-h: clamp(150px, 23vh, 380px);
+  --bookend: calc(var(--shelf-h) * 0.5);
+  --board-h: clamp(22px, 3.4vh, 34px);
+  position: relative;
+  height: 100%;
+  min-height: 540px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--vm-room-ink);
+  /* vertical tongue-and-groove boards, lit from above */
+  --board: 168px;
+  background-color: var(--vm-room-wall);
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 28%, rgb(255 232 196 / 0.11), transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.22)),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.32) 0 1px, rgb(255 255 255 / 0.05) 1px 2px, transparent 2px var(--board)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='1400'><filter id='g' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.16 0.0028' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 1.5 -0.55'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: auto, auto, auto, var(--board) 1400px;
+  padding-bottom: var(--vm-float-h, 84px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* quiet top line: counts, search, arrangement */
+.vm-room__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem clamp(1rem, 4vw, 2rem) 0.25rem;
+  min-height: 52px;
+}
+.vm-room__counts { flex: 1; min-width: 0; font-size: 0.72rem; letter-spacing: 0.03em; color: var(--vm-room-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm-room__tools { display: flex; align-items: center; gap: 0.4rem; }
+.vm-room__icon, .vm-room__sort select, .vm-room__search {
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--vm-room-ink) 18%, transparent);
+  background: rgb(0 0 0 / 0.16);
+  color: var(--vm-room-ink);
+}
+.vm-room__icon { width: 36px; display: grid; place-items: center; cursor: pointer; }
+.vm-room__sort select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 1.9rem 0 0.85rem;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+.vm-room__sort option { color: initial; }
+.vm-room__search { display: flex; align-items: center; padding: 0 0.85rem; width: min(52vw, 15rem); }
+.vm-room__search input { width: 100%; background: none; border: 0; outline: 0; color: inherit; font: inherit; font-size: 0.82rem; }
+.vm-room__search input::placeholder { color: var(--vm-room-ink-muted); }
+.vm-room__search:focus-within { border-color: var(--vm-accent); }
+
+/* the ledge where the drawn record stands face-out */
+.vm-room__ledge {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem 2.5rem 0.75rem 1rem;
+  min-height: 0;
+}
+.vm-room__ledge .vm-pulled { --sleeve: min(52vw, calc(100cqh - 150px), 340px); }
+@media (min-width: 860px) {
+  .vm-room__ledge .vm-pulled { --sleeve: min(30vw, calc(100cqh - 24px), 360px); }
+}
+.vm-room__empty { font-family: var(--vm-font-display); font-size: 1.2rem; color: var(--vm-room-ink-muted); }
+
+/* the shelf: one long row you slide along */
+.vm-room__shelf { position: relative; }
+.vm-room__scroller {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: calc(var(--shelf-h) + 30px);
+  padding: 0 calc(50% - var(--shelf-h) * 0.06);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  /* the shadowed cavity behind the records */
+  background: linear-gradient(180deg, transparent 0 18px, rgb(0 0 0 / 0.26) 18px);
+  box-shadow: inset 0 22px 18px -14px rgb(0 0 0 / 0.45);
+}
+.vm-room__scroller::-webkit-scrollbar { display: none; }
+.vm-room__scroller.is-grabbing { cursor: grabbing; }
+.vm-room__slot { display: flex; align-items: flex-end; height: 100%; }
+.vm-room__board {
+  position: relative;
+  height: var(--board-h);
+  background-color: var(--vm-room-board-front);
+  background-image:
+    linear-gradient(180deg, var(--vm-room-board) 0 34%, rgb(0 0 0 / 0.18) 34% calc(34% + 1px), transparent calc(34% + 1px)),
+    var(--vm-wood-grain);
+  background-size: auto, 720px 160px;
+  box-shadow: 0 18px 28px -10px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* a pair of bookends hold the run of records */
+.vm-room__bookend {
+  flex: none;
+  align-self: flex-end;
+  width: calc(var(--shelf-h) * 0.05);
+  height: var(--bookend);
+  margin: 0 6px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #2b2b2b, #4a4744 45%, #1d1c1b);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 4px 0 8px rgb(0 0 0 / 0.35);
+}
+
+/* section dividers: card tabs standing among the records */
+.vm-room__divider {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  width: 3px;
+  height: calc(var(--shelf-h) + 24px);
+  margin: 0 5px;
+  background: #e8dfcf;
+  border-radius: 2px 2px 0 0;
+  box-shadow: 1px 0 2px rgb(0 0 0 / 0.4);
+}
+.vm-room__divider-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 3px 3px 0 0;
+  background: #e8dfcf;
+  color: #2a1f16;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+}
+
+/* almanac: jump along the shelf */
+.vm-almanac {
+  position: absolute;
+  z-index: 2;
+  right: 2px;
+  top: 60px;
+  bottom: calc(var(--vm-float-h, 84px) + var(--board-h) + var(--shelf-h) + 34px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  touch-action: none;
+}
+.vm-almanac button {
+  flex: 0 1 22px;
+  min-height: 0;
+  min-width: 30px;
+  padding: 0 6px;
+  background: none;
+  border: 0;
+  color: var(--vm-room-ink);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.vm-almanac:not([data-long]) button { flex-basis: 30px; font-size: 0.66rem; }
+.vm-almanac button:disabled { color: var(--vm-room-ink-muted); opacity: 0.45; cursor: default; }
+.vm-almanac button:not(:disabled):hover { color: var(--vm-accent); }
+
+@media (min-width: 860px) {
+  .vm-room { --shelf-h: clamp(170px, 27vh, 380px); }
+}

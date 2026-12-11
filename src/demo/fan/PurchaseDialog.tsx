@@ -106,8 +106,11 @@ export function PurchaseDialog({ intent, onClose }: { intent: PurchaseIntent; on
                     ? 'It carries the First Press mark, permanently. It is on your shelf, still sealed.'
                     : 'It is on your shelf now.'}
                   {!demo.collection.some((c) => c.id !== result.copy!.id && releaseById(c.releaseId).artistId === r.artistId) &&
-                    ` ${a.name} is now in your collection: you'll hear about their new releases.`}
+                    (demo.mutes.includes(r.artistId)
+                      ? ` Updates from ${a.name} stay off, as you chose; turn them on from their page.`
+                      : ` Updates from ${a.name} are now on. Turn them off any time on their page.`)}
                 </p>
+                {!demo.consentAsked && <ConsentAsk onDone={demo.setConsentAsked} setPref={demo.setPref} />}
               </>
             )}
             <div className="vm-buy__actions">
@@ -127,5 +130,26 @@ export function PurchaseDialog({ intent, onClose }: { intent: PurchaseIntent; on
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * Asked once, at the first purchase. In-app updates come with ownership; email and
+ * push are separate channels and stay off unless the fan ticks them here.
+ */
+function ConsentAsk({ onDone, setPref }: { onDone(): void; setPref(k: 'email' | 'push', v: boolean): void }) {
+  const [email, setEmail] = useState(false);
+  const [push, setPush] = useState(false);
+  return (
+    <fieldset className="vm-consent">
+      <legend>Hear from your artists outside the app too?</legend>
+      <label><input type="checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} /> Email</label>
+      <label><input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} /> Push notifications</label>
+      <div className="vm-consent__actions">
+        <button type="button" className="vm-link-btn" onClick={onDone}>Not now</button>
+        <button type="button" className="vm-button vm-button--secondary" onClick={() => { setPref('email', email); setPref('push', push); onDone(); }}><span>Save</span></button>
+      </div>
+      <p>Both stay off unless you tick them. Change this any time in Profile.</p>
+    </fieldset>
   );
 }

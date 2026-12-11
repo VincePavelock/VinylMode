@@ -1,0 +1,88 @@
+.vm-shelfrec {
+  --w: calc(var(--shelf-h) * 0.118);
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: var(--w);
+  height: var(--shelf-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 320ms var(--vm-ease);
+}
+.vm-shelfrec--ep { --w: calc(var(--shelf-h) * 0.1); height: calc(var(--shelf-h) * 0.82); }
+.vm-shelfrec--single { --w: calc(var(--shelf-h) * 0.085); height: calc(var(--shelf-h) * 0.62); }
+
+.vm-shelfrec__spine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--shelf-h) * 0.035) 0 calc(var(--shelf-h) * 0.03);
+  overflow: hidden;
+  background-color: var(--rec-bg);
+  color: var(--rec-ink);
+  border-radius: 2px 2px 1px 1px;
+  /* card stock catching light from the left, shadowed by its neighbour on the right */
+  box-shadow:
+    inset 1.5px 0 0 rgb(255 255 255 / 0.16),
+    inset -2px 0 3px rgb(0 0 0 / 0.38),
+    inset 0 2px 0 rgb(255 255 255 / 0.1),
+    0 0 0 0.5px rgb(0 0 0 / 0.35);
+  transition: filter 240ms var(--vm-ease), box-shadow 240ms var(--vm-ease);
+}
+/* edge wear from play */
+.vm-shelfrec__spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid rgb(255 255 255 / calc(var(--rec-wear) * 0.6));
+  border-bottom: 2px solid rgb(255 255 255 / calc(var(--rec-wear) * 0.5));
+  background-image: var(--vm-wood-grain);
+  background-size: 30px 260px;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.vm-shelfrec.is-sealed .vm-shelfrec__spine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 15%, rgb(255 255 255 / 0.2) 42%, transparent 58%);
+  pointer-events: none;
+}
+.vm-shelfrec__text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  max-height: calc(100% - var(--shelf-h) * 0.1);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: calc(var(--shelf-h) * 0.034);
+  line-height: 1;
+}
+.vm-shelfrec--single .vm-shelfrec__text { font-size: calc(var(--shelf-h) * 0.028); }
+.vm-shelfrec__artist { font-family: var(--vm-font-ui); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8em; }
+.vm-shelfrec__title { font-family: var(--vm-font-display); font-size: 1.1em; opacity: 0.88; overflow: hidden; text-overflow: ellipsis; }
+.vm-shelfrec__cat { font-size: calc(var(--shelf-h) * 0.022); letter-spacing: 0.04em; opacity: 0.6; }
+.vm-shelfrec__fp { position: absolute; top: 4px; left: 3px; right: 3px; height: 2px; background: var(--vm-accent); }
+
+/* the record nearest the middle is drawn half out of the row */
+.vm-shelfrec.is-focus { transform: translateY(calc(var(--shelf-h) * -0.07)); }
+.vm-shelfrec.is-focus .vm-shelfrec__spine {
+  filter: brightness(1.12);
+  box-shadow:
+    inset 1.5px 0 0 rgb(255 255 255 / 0.22),
+    inset -2px 0 3px rgb(0 0 0 / 0.3),
+    0 14px 18px -10px rgb(0 0 0 / 0.6);
+}
+.vm-shelfrec:hover .vm-shelfrec__spine { filter: brightness(1.08); }
+.vm-shelfrec.is-pulling { transform: translateY(calc(var(--shelf-h) * -0.6)); transition-duration: 260ms; }
+.vm-shelfrec:focus-visible { outline: none; }
+.vm-shelfrec:focus-visible .vm-shelfrec__spine { outline: 2px solid var(--vm-accent); outline-offset: 2px; }

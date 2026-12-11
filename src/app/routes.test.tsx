@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { routes } from './router';
 import { COPY } from './copy';
-import { FAN_NAV, ARTIST_NAV } from './navigation';
+import { FAN_NAV, ARTIST_NAV, fanSectionIndex } from './navigation';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -44,15 +44,23 @@ describe('Fan routes', () => {
 
   it('every primary nav item routes to its page', async () => {
     const router = renderAt('/');
-    const [desktopNav] = screen.getAllByRole('navigation', { name: 'Primary' });
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
     for (const item of FAN_NAV) {
-      await userEvent.click(within(desktopNav!).getByRole('link', { name: item.label }));
+      await userEvent.click(within(nav).getByRole('link', { name: item.label }));
       expect(router.state.location.pathname).toBe(item.to);
     }
   });
 
-  it('nav order is Collection, Marketplace, Player, Profile', () => {
-    expect(FAN_NAV.map((n) => n.to)).toEqual(['/', '/marketplace', '/player', '/profile']);
+  it('nav order is Now Playing, Collection, Marketplace, Profile (Build 02)', () => {
+    expect(FAN_NAV.map((n) => n.to)).toEqual(['/player', '/', '/marketplace', '/profile']);
+    expect(FAN_NAV.map((n) => n.label)).toEqual(['Now Playing', 'Collection', 'Marketplace', 'Profile']);
+  });
+
+  it('release and artist pages belong to the Marketplace section', () => {
+    expect(fanSectionIndex('/release/x')).toBe(2);
+    expect(fanSectionIndex('/artists/x')).toBe(2);
+    expect(fanSectionIndex('/')).toBe(1);
+    expect(fanSectionIndex('/player')).toBe(0);
   });
 
   it('unknown routes show a not-found page', () => {

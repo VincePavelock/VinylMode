@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { FAN_NAV } from '../../app/navigation';
-import { Brand } from '../../components/Brand';
-import { FanBottomNav } from '../../components/FanNav';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { fanSectionIndex } from '../../app/navigation';
+import { FanHeader, FanTabBar } from '../../components/FanNav';
 import { PageTransition } from '../../components/PageTransition';
+import { useSectionSwipe } from '../../components/useSectionSwipe';
 import { artistById, fmtDate } from '../data';
 import { useDemo } from '../store';
+import { usePlayer } from '../audio/PlayerContext';
 import { MiniPlayer } from './MiniPlayer';
 import { ArtistMark } from '../art/Record';
 import '../../app/FanLayout.css';
-import '../../components/FanNav.css';
+import './DemoFanLayout.css';
 
 function BellIcon() {
   return (
@@ -52,7 +53,7 @@ function FromYourArtists() {
           </div>
           {visible.length === 0 ? (
             <p className="vm-fya__empty">
-              {prefs.inApp ? 'Nothing new from the artists in your collection.' : 'In-app updates are off. Turn them on in Profile.'}
+              {prefs.inApp ? 'Nothing new from the artists in your collection.' : 'Artist updates are off. Turn them on in Profile.'}
             </p>
           ) : (
             <ul className="vm-fya__list">
@@ -74,7 +75,7 @@ function FromYourArtists() {
             </ul>
           )}
           <p className="vm-fya__foot">
-            You hear from artists because you own their records. Mute any artist in your Collection.
+            You hear from artists because you own their records. Turn updates off for any artist on their page.
           </p>
         </div>
       )}
@@ -82,35 +83,33 @@ function FromYourArtists() {
   );
 }
 
+/** Screens that fill the viewport edge to edge (the record room, the record playing). */
+const FULL_BLEED = new Set(['/', '/player']);
+
 export function DemoFanLayout() {
   const { pathname } = useLocation();
+  const player = usePlayer();
+  const main = useRef<HTMLElement>(null);
+  useSectionSwipe(main);
+  const bleed = FULL_BLEED.has(pathname);
+  const mini = pathname !== '/player' && !!player.now;
+  // Space the floating tab bar (and mini-player) occupy at the bottom of the screen.
+  const style = {
+    '--vm-float-h': `calc(var(--vm-bottom-nav-h) + ${mini ? 96 : 26}px + env(safe-area-inset-bottom))`,
+  } as CSSProperties;
   return (
-    <div className="vm-fan vm-demo-fan">
+    <div className={`vm-fan vm-demo-fan${bleed ? ' is-bleed' : ''}`} style={style}>
       <a href="#main" className="vm-skip">Skip to content</a>
-      <header className="vm-fan-header">
-        <div className="vm-fan-header__inner">
-          <Brand />
-          <nav className="vm-fan-header__nav" aria-label="Primary">
-            {FAN_NAV.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end}
-                className={({ isActive }) => `vm-fan-header__link${isActive || (item.to === '/marketplace' && /^\/(release|artists)\//.test(pathname)) ? ' is-active' : ''}`}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="vm-fan-header__aside">
-            <FromYourArtists />
-            <Link to="/artist" className="vm-fan-header__artist">For Artists</Link>
-          </div>
-        </div>
-      </header>
-      <main id="main" className="vm-fan__main">
-        <PageTransition>
+      <FanHeader>
+        <FromYourArtists />
+      </FanHeader>
+      <main id="main" ref={main} className="vm-fan__main">
+        <PageTransition sectionOf={fanSectionIndex}>
           <Outlet />
         </PageTransition>
       </main>
-      {pathname !== '/player' && <MiniPlayer />}
-      <FanBottomNav />
+      {mini && <MiniPlayer />}
+      <FanTabBar />
     </div>
   );
 }

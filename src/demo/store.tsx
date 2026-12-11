@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { ArtistSocials } from '../models/identity';
 import {
-  DEMO_TODAY, INITIAL_COLLECTION, INITIAL_NOTIFICATIONS, USED_LISTINGS, releaseById, variantOf,
+  artistById, DEMO_TODAY, INITIAL_COLLECTION, INITIAL_NOTIFICATIONS, USED_LISTINGS, releaseById, variantOf,
   type DemoCopy, type DemoNotification,
 } from './data';
 
@@ -13,6 +14,8 @@ const KEY = 'vinylmode-demo-v1';
 
 export interface DemoPreOrder { id: string; releaseId: string; variantId: string; placedAt: string }
 export interface DemoActivity { id: string; text: string; date: string }
+/** One listening session of a record: simple, private to the fan, feeds wear by plays. */
+export interface DemoListen { id: string; releaseId: string; copyId?: string; at: string }
 
 interface DemoState {
   collection: DemoCopy[];
@@ -22,6 +25,11 @@ interface DemoState {
   soldListings: string[];
   activity: DemoActivity[];
   prefs: { inApp: boolean; email: boolean; push: boolean };
+  /** Whether the fan has been asked once about email/push (at their first purchase). */
+  consentAsked: boolean;
+  history: DemoListen[];
+  /** Artist-maintained social links (Artist demo edits these). */
+  socials: Record<string, ArtistSocials>;
   /** Extra simulated sales per release/variant, so editions visibly sell through. */
   extraSold: Record<string, number>;
   /** Artist-demo state: production steps reached in the release wizard. */
@@ -37,6 +45,9 @@ const initial = (): DemoState => ({
   soldListings: [],
   activity: [],
   prefs: { inApp: true, email: false, push: false },
+  consentAsked: false,
+  history: [],
+  socials: {},
   extraSold: {},
   artistDraft: null,
   engineer: {},
@@ -72,6 +83,9 @@ interface DemoApi extends DemoState {
   toggleMute(artistId: string): void;
   markRead(id?: string): void;
   setPref(key: keyof DemoState['prefs'], value: boolean): void;
+  setConsentAsked(): void;
+  logListen(releaseId: string, copyId?: string): void;
+  setSocials(artistId: string, socials: ArtistSocials): void;
   setEngineer(key: string, value: string): void;
   setArtistDraft(d: Record<string, unknown> | null): void;
   soldFor(releaseId: string, variantId: string): number;
@@ -169,6 +183,18 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
       setPref(key, value) {
         setState((s) => ({ ...s, prefs: { ...s.prefs, [key]: value } }));
       },
+      setConsentAsked() {
+        setState((s) => ({ ...s, consentAsked: true }));
+      },
+      logListen(releaseId, copyId) {
+        setState((s) => ({
+          ...s,
+          history: [{ id: `l${Date.now()}`, releaseId, copyId, at: new Date().toISOString() }, ...s.history].slice(0, 50),
+        }));
+      },
+      setSocials(artistId, socials) {
+        setState((s) => ({ ...s, socials: { ...s.socials, [artistId]: socials } }));
+      },
       setEngineer(key, value) {
         setState((s) => ({ ...s, engineer: { ...s.engineer, [key]: value } }));
       },
@@ -201,4 +227,10 @@ export function useCollectedArtists() {
     }
     return m;
   }, [collection]);
+}
+
+/** An artist's social links: the artist's own edits in this session, else the demo defaults. */
+export function useArtistSocials(artistId: string): ArtistSocials {
+  const { socials } = useDemo();
+  return socials[artistId] ?? artistById(artistId).socials;
 }

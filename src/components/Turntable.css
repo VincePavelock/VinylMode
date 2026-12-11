@@ -1,5 +1,0 @@
-.vm-turntable {
-  width: min(560px, 100%);
-  margin-inline: auto;
-}
-.vm-turntable__svg { width: 100%; height: auto; overflow: visible; }

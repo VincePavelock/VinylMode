@@ -26,15 +26,23 @@ export interface NavItem {
 }
 
 /**
- * Fan navigation. ORDER IS A PRODUCT DECISION: Collection first (home), then
- * Marketplace, Player, Profile. To reorder, change this array only.
+ * Fan navigation. ORDER IS A PRODUCT DECISION (Build 02 iteration brief): Now
+ * Playing first, then Collection, Marketplace, Profile. Collection stays the home
+ * route ("/"). To reorder, change this array only; the tab bar and section swipe
+ * both follow it.
  */
 export const FAN_NAV: NavItem[] = [
-  { to: '/', label: 'Collection', shortLabel: 'My Shelf', icon: ShelfIcon, end: true },
+  { to: '/player', label: 'Now Playing', icon: DiscIcon },
+  { to: '/', label: 'Collection', icon: ShelfIcon, end: true },
   { to: '/marketplace', label: 'Marketplace', icon: CrateIcon },
-  { to: '/player', label: 'Now Playing', shortLabel: 'Player', icon: DiscIcon },
   { to: '/profile', label: 'Profile', icon: ProfileIcon },
 ];
+
+/** Index of the fan section a path belongs to (release and artist pages sit in Marketplace). */
+export function fanSectionIndex(pathname: string): number {
+  if (/^\/(release|artists)\//.test(pathname)) return FAN_NAV.findIndex((n) => n.to === '/marketplace');
+  return FAN_NAV.findIndex((n) => (n.end ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + '/')));
+}
 
 export const ARTIST_NAV: NavItem[] = [
   { to: '/artist', label: 'Dashboard', icon: DashboardIcon, end: true },

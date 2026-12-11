@@ -1,0 +1,69 @@
+.vm-spinrec {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.vm-spinrec__turn { position: absolute; inset: 0; transform: rotate(var(--turn)); }
+.vm-spinrec__disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: vm-spinrec var(--spr) linear infinite;
+  animation-play-state: paused;
+}
+.vm-spinrec.is-spinning .vm-spinrec__disc { animation-play-state: running; }
+@keyframes vm-spinrec { to { transform: rotate(360deg); } }
+.vm-spinrec .vm-vinyl { filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.35)); }
+/* artwork printed on the centre label */
+.vm-spinrec__label {
+  position: absolute;
+  inset: 33.2%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.vm-spinrec__label svg { width: 100%; height: 100%; }
+.vm-spinrec__hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6%;
+  height: 2.6%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--np-bg, var(--vm-bg));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+/* fixed light on the grooves: stays put while the record turns */
+.vm-spinrec__sheen {
+  position: absolute;
+  inset: 1%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.10) 13%, transparent 20% 52%, rgb(255 255 255 / 0.07) 58%, transparent 65%);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%);
+  mask: radial-gradient(circle, transparent 0 34%, #000 35%);
+}
+.vm-spinrec__time {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--vm-glass-strong);
+  color: var(--vm-text);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.vm-spinrec:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 6px; }

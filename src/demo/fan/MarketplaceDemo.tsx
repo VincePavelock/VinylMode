@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ARTISTS, artistById, DEMO_TODAY, fmtDate, money, pad4, RELEASES, releaseById, releasesBy, USED_LISTINGS, variantOf } from '../data';
-import { ArtistMark, Sleeve, Vinyl } from '../art/Record';
+import { ARTISTS, artistById, DEMO_TODAY, fmtDate, money, pad4, RELEASES, releaseById, releasesBy, USED_LISTINGS, variantOf, type DemoRelease } from '../data';
+import { ArtistMark, Sleeve } from '../art/Record';
 import { firstPressOwners, useDemo } from '../store';
 import { ReleaseCard } from './ReleaseCard';
 import { PurchaseDialog, type PurchaseIntent } from './PurchaseDialog';
+import { RecordBin } from './RecordBin';
 
 const daysAgo = (iso: string) => (Date.parse(DEMO_TODAY) - Date.parse(iso)) / 86400000;
 
@@ -24,8 +25,6 @@ export function MarketplaceDemo() {
   const { soldListings, soldFor, extraSold } = useDemo();
   const [q, setQ] = useState('');
   const [buy, setBuy] = useState<PurchaseIntent | null>(null);
-  const hero = releaseById('slow-bloom');
-  const heroV = hero.variants[0]!;
   const query = q.trim().toLowerCase();
   const match = useMemo(
     () => (r: (typeof RELEASES)[number]) => !query || `${r.title} ${artistById(r.artistId).name} ${artistById(r.artistId).genre}`.toLowerCase().includes(query),
@@ -55,22 +54,13 @@ export function MarketplaceDemo() {
       </header>
 
       {!query && (
-        <section className="vm-hero" aria-labelledby="hero-h">
-          <div className="vm-hero__art">
-            <div className="vm-hero__disc"><Vinyl release={hero} variant={heroV} /></div>
-            <Sleeve release={hero} />
-          </div>
-          <div className="vm-hero__text">
-            <p className="vm-eyebrow">New this week · {artistById(hero.artistId).name}</p>
-            <h2 id="hero-h" className="vm-display vm-display--md">{hero.title}</h2>
-            <p className="vm-lede">{hero.blurb}</p>
-            <p className="vm-hero__fp"><span className="vm-fp-mark">First Press</span> {Math.max(0, 100 - firstPressOwners(extraSold, hero.id))} of the first 100 owner places remain.</p>
-            <div className="vm-hero__actions">
-              <Link to={`/release/${hero.id}`} className="vm-button vm-button--primary"><span>View the record · {money(heroV.price)}</span></Link>
-              <Link to={`/artists/${hero.artistId}`} className="vm-button vm-button--secondary"><span>About the artist</span></Link>
-            </div>
-          </div>
-        </section>
+        <RecordBin bins={[
+          { id: 'new', label: 'Just in', releases: fresh },
+          ...(fpOpen.length ? [{ id: 'fp', label: 'First Press open', releases: fpOpen, note: (r: DemoRelease) => `${Math.max(0, 100 - firstPressOwners(extraSold, r.id))} First Press places` }] : []),
+          ...(limited.length ? [{ id: 'lim', label: 'Almost gone', releases: limited.map((x) => x.r) }] : []),
+          ...(upcoming.length ? [{ id: 'up', label: 'Coming soon', releases: upcoming, note: (r: DemoRelease) => `Out ${fmtDate(r.releaseDate)}` }] : []),
+          ...(featured.length ? [{ id: 'picks', label: 'Staff picks', releases: featured }] : []),
+        ]} />
       )}
 
       {featured.length > 0 && <Row id="feat" eyebrow="Staff picks" title="Featured records">{featured.map((r) => <ReleaseCard key={r.id} release={r} />)}</Row>}

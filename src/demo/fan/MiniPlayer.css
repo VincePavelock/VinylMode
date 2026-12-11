@@ -1,0 +1,36 @@
+.vm-mini {
+  position: fixed;
+  z-index: 29;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom) + var(--vm-bottom-nav-h) + 8px);
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 440px);
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 6px 0 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--vm-glass);
+  -webkit-backdrop-filter: var(--vm-glass-blur);
+  backdrop-filter: var(--vm-glass-blur);
+  border: 1px solid var(--vm-glass-line);
+  box-shadow: var(--vm-glass-shadow);
+  animation: vm-mini-in 320ms var(--vm-ease) both;
+}
+@keyframes vm-mini-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vm-mini { background: var(--vm-glass-strong); }
+}
+.vm-mini__info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--vm-text); }
+.vm-mini__disc { width: 46px; height: 46px; flex: none; }
+.vm-mini__disc .vm-vinyl { filter: none; animation: vm-spin 1.8s linear infinite; animation-play-state: paused; }
+.vm-mini__disc.is-spinning .vm-vinyl { animation-play-state: running; }
+.vm-mini__text { min-width: 0; display: grid; }
+.vm-mini__title { font-size: var(--vm-text-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm-mini__artist { font-size: 0.75rem; color: var(--vm-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm-mini__controls { display: flex; align-items: center; }
+.vm-mini__controls button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--vm-text); border-radius: 50%; }
+.vm-mini__controls button:hover { background: var(--vm-glass-highlight); }
+.vm-mini__progress { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--vm-accent); transition: width 250ms linear; }

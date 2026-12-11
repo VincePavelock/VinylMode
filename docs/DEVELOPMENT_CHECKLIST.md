@@ -7,8 +7,8 @@ A new session should read, in order: `CLAUDE.md` → this file →
 ## Current position
 
 - **Branch:** `claude/intelligent-bell-c7g0kt` (also the GitHub default branch until `main` exists).
-- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`), VinylMode 3.0 private demonstration (`docs/SHOWCASE.md`).
-- **Next:** founders run the 3.0 demonstration with Devin's real pack; then Build 02A (Artist backend). **Do not start until the founders approve.**
+- **Completed:** Build 01, Addendum 001, Addendum 002, Build 01.5 (visual review and preview tooling), Interactive prototype (`docs/DEMO.md`), VinylMode 3.0 private demonstration (`docs/SHOWCASE.md`), Build 02 iteration steps 1–3 (prototype + shared Fan nav).
+- **Next:** founders review the Build 02 iteration (`npm run demo`, `docs/DEMO.md`); then brief step 4 or Build 02A. **Do not start until the founders approve.**
 
 ## High priority — founders
 
@@ -49,6 +49,15 @@ A new session should read, in order: `CLAUDE.md` → this file →
 - [ ] Provide a VinylCode gateway implementing `docs/ENGINE_INTERFACE.md` (CORS for localhost), or export render + manifest for manual transfer.
 - [ ] Production: server-side identity/rights verification and Storage-backed assets (02A) before any real data leaves a Mac.
 
+## Build 02 iteration — open items
+
+- [ ] Vincent confirms Capacitor for iOS (no native rewrite); home-screen widgets follow it.
+- [ ] Lyrics licensing: the prototype shows artist-provided lyrics only. Licensed catalogue lyrics need a commercial agreement (e.g. a lyrics provider licence); no scraping.
+- [ ] Collection value: only once real resale data exists — never estimated or invented.
+- [ ] Step 4 (later): wishlist, Discogs import, Spotify-based discovery. Not approved: wantlist alerts, friends feed, already-own check.
+- [ ] Naming: the brief's "Build 02" overlaps roadmap 02A/02B/02C; founders to confirm how to number it.
+- [ ] Production Fan pages adopt the new Collection / Now Playing / Marketplace screens when Builds 03–06 wire real data (the shared nav and theme are already live).
+
 ## Engineering follow-ups
 
 - [ ] Optional: pin `@grpc/grpc-js` ^1.14.7 via npm `overrides` (see `docs/SECURITY_ADVISORIES.md`). Needs approval.
@@ -67,4 +76,5 @@ A new session should read, in order: `CLAUDE.md` → this file →
 | Interactive prototype | Complete, awaiting founder review | see `git log` |
 | 3.0 Private demonstration | Complete | `8a6eca4` |
 | 3.0.1 Upload-first artist onboarding | Complete, awaiting founder review | see `git log` |
+| 02 iteration (brief 2026-12-10, steps 1–3) | Complete, awaiting founder review | see `git log` |
 | 02A Artist backend | Not started — awaiting approval | — |

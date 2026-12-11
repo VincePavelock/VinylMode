@@ -22,7 +22,8 @@ export function DemoBanner() {
     <div className="vm-demo-banner" role="note" aria-label="Demonstration notice">
       <p className="vm-demo-banner__text">
         <strong>Interactive prototype.</strong>
-        <span> Fictional artists, records, purchases and statistics — nothing here is real commercial activity.</span>
+        <span className="vm-demo-banner__long"> Fictional artists, records, purchases and statistics — nothing here is real commercial activity.</span>
+        <span className="vm-demo-banner__short"> Fictional data; nothing is real.</span>
       </p>
       <nav className="vm-demo-banner__envs" aria-label="Environment">
         <Link to="/" className={env === 'fan' ? 'is-active' : ''} aria-current={env === 'fan' ? 'true' : undefined}>Fan</Link>

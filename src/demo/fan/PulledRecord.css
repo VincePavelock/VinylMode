@@ -1,0 +1,53 @@
+.vm-pulled {
+  --sleeve: min(52vw, 30vh, 330px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 2.2vh, 1.25rem);
+  animation: vm-pulled-in 280ms var(--vm-ease) both;
+}
+@keyframes vm-pulled-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.vm-pulled__record {
+  position: relative;
+  width: var(--sleeve);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vm-pulled__disc {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  width: 94%;
+  transition: transform 520ms var(--vm-ease);
+}
+.vm-pulled.is-out .vm-pulled__disc { transform: translateX(34%) rotate(40deg); }
+.vm-pulled__sleeve { position: relative; display: block; }
+.vm-pulled__sleeve .vm-sleeve { box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 40px -16px rgb(0 0 0 / 0.75), 0 3px 6px rgb(0 0 0 / 0.35); }
+.vm-pulled__record:hover .vm-pulled__sleeve { transform: translateY(-2px); }
+.vm-pulled__sleeve { transition: transform 220ms var(--vm-ease); }
+
+.vm-pulled__caption { display: grid; justify-items: center; text-align: center; gap: 0.1rem; color: var(--vm-room-ink); max-width: 30rem; }
+.vm-pulled__title { font-family: var(--vm-font-display); font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); line-height: 1.15; }
+.vm-pulled__artist { font-size: var(--vm-text-sm); }
+.vm-pulled__meta { font-size: 0.72rem; letter-spacing: 0.04em; color: var(--vm-room-ink-muted); font-variant-numeric: tabular-nums; }
+.vm-pulled__actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.vm-pulled__play, .vm-pulled__open {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 1.05rem;
+  border-radius: 999px; font-size: var(--vm-text-sm); font-weight: 600; cursor: pointer;
+}
+.vm-pulled__play { background: var(--vm-accent); color: var(--vm-accent-ink); border: 0; }
+.vm-pulled__play:hover { background: var(--vm-accent-hover); }
+.vm-pulled__open { background: transparent; color: var(--vm-room-ink); border: 1px solid color-mix(in srgb, var(--vm-room-ink) 30%, transparent); }
+.vm-pulled__open:hover { border-color: var(--vm-room-ink); }
+
+@media (min-width: 860px) {
+  .vm-pulled { --sleeve: min(30vw, 38vh, 360px); flex-direction: row; justify-content: center; gap: calc(var(--sleeve) * 0.42 + 2rem); }
+  .vm-pulled.is-out .vm-pulled__disc { transform: translateX(40%) rotate(40deg); }
+  .vm-pulled__caption { justify-items: start; text-align: left; min-width: 16rem; }
+}

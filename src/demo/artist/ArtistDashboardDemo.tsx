@@ -5,6 +5,7 @@ import { useDemo } from '../store';
 import { S, STAGES, withOverrides } from '../production';
 import { ARTIST_ID, slice } from './analyticsData';
 import { ColumnChart, StatTile } from './Charts';
+import { SocialLinksEditor } from './SocialLinksEditor';
 import './artist.css';
 
 export function ArtistDashboardDemo() {
@@ -68,6 +69,8 @@ export function ArtistDashboardDemo() {
           <Link to="/artist/analytics" className="vm-link-btn">All analytics →</Link>
         </section>
       </div>
+
+      <div className="vm-section"><SocialLinksEditor artistId={ARTIST_ID} /></div>
 
       <section className="vm-section">
         <div className="vm-section__head"><h2 className="vm-display vm-display--sm">Your releases</h2></div>

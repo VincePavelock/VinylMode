@@ -79,7 +79,7 @@ Every processed asset records its `engineVersion`. Original masters are never mo
 
 ```
 React + Vite + TypeScript SPA (mobile-first, responsive)
- ├─ Fan        /, /marketplace, /player, /profile
+ ├─ Fan        /player, /, /marketplace, /profile   (tab order: Now Playing, Collection, Marketplace, Profile)
  ├─ Artist     /artist/{,releases,upload,analytics,commerce,settings}
  ├─ Engineer   /engineer/{,queue,reviews,releases,engine,audit}   (local preview only; see §6)
  └─ Shared: auth, permissions, models, design system
@@ -150,8 +150,10 @@ preference testing.
 - No follow button, no follower counts. `artistConnections` is a server-maintained
   projection of the copies ledger (the ledger stays the source of truth): one per fan
   and artist, ending when the last qualifying copy leaves and restored on reacquisition.
-- Fans control a global setting and per-artist mutes. Mutes persist without ownership
-  and always win. Push and email require explicit, recorded consent; never auto-enrol.
+- Buying a record turns on in-app updates from that artist. Fans turn an artist off on
+  that **artist's page** (never toggles on the Collection), and have a global setting.
+  Mutes persist without ownership and always win. Push and email require explicit,
+  recorded consent (asked once, at the first purchase); never auto-enrol.
 - One notification per fan per announcement (doc id = announcement id).
 - Fan surfaces: **Artists in Your Collection** (not a following list) and
   **From Your Artists** (not a social newsfeed).
@@ -178,11 +180,22 @@ independent record store, not a SaaS dashboard or a streaming-app clone.
 | Display type | Fraunces (variable, optical size): headings, empty-state lines |
 | UI type | Inter (variable): navigation, body, controls |
 
-All tokens live in `src/styles/tokens.css`. Rules: no glassmorphism, no neon, no
-decorative gradients, no cartoon illustration, no gamified reward graphics, no clutter.
+All tokens live in `src/styles/tokens.css`. Light and dark follow the system setting
+(`prefers-color-scheme`); both are designed (light: warm paper and oak, accent #A8772A).
+Rules: no neon, no decorative gradients, no cartoon illustration, no gamified reward
+graphics, no clutter. **Translucent "liquid glass"** (`--vm-glass*`) is allowed **only**
+for floating chrome: the Fan tab bar and the mini-player — never for content surfaces.
 Every Fan section inherits the shelf language: wood, spines, sleeves, discs. Spine width
 follows format (7" < 10" < 12"). Artist and Engineer share the brand via
 `ConsoleLayout` but prioritise clarity.
+
+**Build 02 Fan direction (founder brief, 2026-12-10):** one responsive app (no separate
+desktop build). A floating, swipeable bottom tab bar on every screen size, ordered
+Now Playing · Collection · Marketplace · Profile; horizontal swipes move between
+sections. Tapping a record plays it almost immediately; "look inside" opens the 3D
+record object. Now Playing is the record itself — **no turntable graphic**. Artist
+pages carry artist-managed socials (Instagram, TikTok, YouTube, website) and **never
+streaming-service links** (`validateSocialLink`). Lyrics are artist-provided only.
 
 Empty-state copy is approved verbatim in `src/app/copy.ts`. **Never** seed mock
 releases, fake artists, placeholder covers, fictional analytics, engineering approvals,
@@ -291,7 +304,8 @@ One build at a time; each is reviewed and approved before the next. **Do not ski
 |---|---|
 | 01 | Foundation, shell, design system, three-environment architecture, models, rules (done) |
 | 01.5 | Visual review, screenshots, preview-channel tooling, continuity docs (done) |
-| **3.0** | Private demonstration: rebrand, Ruby Red audition, PRYSM Edition Studio, engine gateway contract, one-recording Artist→Fan journey with real local audio ← *founder-approved; awaiting review*. Does not include full albums, payments or external integrations |
+| 3.0 / 3.0.1 | Private demonstration: rebrand, Ruby Red audition, PRYSM Edition Studio, engine gateway contract, one-recording Artist→Fan journey with real local audio (founder-approved). Does not include full albums, payments or external integrations |
+| **02 iteration** | Founder brief 2026-12-10, steps 1–3, in the prototype + shared Fan nav: bookshelf and one-tap play, Now Playing with sides/lyrics/Up Next, swipe nav, Marketplace bins, artist socials and updates, listening history ← *awaiting founder review*. Not: Discogs, Spotify, Capacitor, widgets, collection value |
 | 02A | Artist backend: onboarding, metadata, release creation, release timestamps and edition metadata, master ingestion, Core integration |
 | 02B | Engineering Production Control Center: queue, QC, engineering review/approval, claim-based Engineer access |
 | 02C | Artist Intelligence & Analytics: event tracking and real-activity rollups (incl. early-collector, ownership-audience and notification metrics) |

@@ -1,0 +1,12 @@
+.vm-socials { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.vm-socials__link {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0 0.9rem; border-radius: 999px;
+  border: 1px solid var(--vm-line-strong); color: var(--vm-text-muted); font-size: var(--vm-text-sm);
+}
+.vm-updates {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap;
+  margin-top: 2.5rem; padding: 1.1rem 1.25rem; border-radius: 14px; background: var(--vm-bg-raised); border: 1px solid var(--vm-line);
+}
+.vm-updates > div { flex: 1 1 18rem; display: grid; gap: 0.25rem; }
+.vm-updates__title { font-size: var(--vm-text-md); font-weight: 600; }
+.vm-updates__note { font-size: var(--vm-text-sm); color: var(--vm-text-muted); }

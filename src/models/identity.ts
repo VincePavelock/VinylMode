@@ -71,7 +71,52 @@ export interface ArtistProfile extends Audit {
   /** Set by admins only. */
   verified: boolean;
   links?: { label: string; url: string }[];
+  /**
+   * Build 02: social links the artist maintains for their artist page. Only
+   * these four kinds; streaming-service links are never shown (see
+   * `validateSocialLink`).
+   */
+  socials?: ArtistSocials;
 }
+
+export type SocialKind = 'instagram' | 'tiktok' | 'youtube' | 'website';
+export type ArtistSocials = Partial<Record<SocialKind, string>>;
+export const SOCIAL_KINDS: SocialKind[] = ['instagram', 'tiktok', 'youtube', 'website'];
+
+const SOCIAL_HOSTS: Record<Exclude<SocialKind, 'website'>, RegExp> = {
+  instagram: /^(www\.)?instagram\.com$/,
+  tiktok: /^(www\.)?tiktok\.com$/,
+  youtube: /^(www\.|m\.)?youtube\.com$|^youtu\.be$/,
+};
+
+/** Streaming services: artist pages never link to them (Build 02 brief §6). */
+const STREAMING_HOSTS =
+  /(^|\.)(spotify\.com|spotify\.link|music\.apple\.com|itunes\.apple\.com|tidal\.com|deezer\.com|music\.youtube\.com|music\.amazon\.[a-z.]+|pandora\.com|soundcloud\.com|audiomack\.com)$/;
+
+/**
+ * Checks one social link. Returns an error message, or null when the link is
+ * acceptable: https only, the right service for the kind, never a streaming service.
+ */
+export function validateSocialLink(kind: SocialKind, url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return 'Enter a full web address, starting with https://';
+  }
+  if (u.protocol !== 'https:') return 'Use an https:// address.';
+  const host = u.hostname.toLowerCase();
+  if (STREAMING_HOSTS.test(host)) return 'Streaming links are not shown on VinylMode artist pages.';
+  if (kind !== 'website' && !SOCIAL_HOSTS[kind].test(host)) return `That is not a ${SOCIAL_LABEL[kind]} address.`;
+  return null;
+}
+
+export const SOCIAL_LABEL: Record<SocialKind, string> = {
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  website: 'Website',
+};
 
 /**
  * /staff/{uid} — engineering staff record (covers "EngineeringUsers").

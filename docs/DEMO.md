@@ -21,15 +21,21 @@ in this browser's localStorage only.
 
 ## What to try
 
+Build 02 iteration (founder brief 2026-12-10). The tab bar floats at the bottom on
+every screen size: tap, drag along it, or swipe the page sideways to move between
+Now Playing · Collection · Marketplace · Profile. Light and dark follow your system.
+
 | Environment | Try |
 |---|---|
-| Fan · Collection | Pull a record from the shelf (spines or face-out), flip the sleeve, slide the record out, read liner notes / credits / lyrics / provenance, unseal and play. Search, filter (First Press, sealed, formats), sort. Mute an artist under *Artists in Your Collection*. |
-| Fan · bell icon | *From Your Artists*: announcements only from artists you own records by; muted artists disappear. |
-| Fan · Marketplace | Featured, new, First Press still open, almost gone, upcoming and pre-orders, used copies (First Press travels with a used copy), artist pages (no follow button). |
-| Fan · Release | Choose an edition, buy (simulated): you get the next numbered copy, a First Press mark while places remain, and it lands sealed on your shelf. |
-| Fan · Now Playing | Turntable with spinning record and album label; drag the tonearm onto the record to drop the needle anywhere on the side, lift it to stop. Original / VinylMode toggle, tracks, progress, volume, mini-player across pages. |
-| Artist | Dashboard, Releases & Production (13 stages per recording, 30-second audition, artist approval, new-master request), New Release wizard (details → masters → editions → artwork → production → audition & approval → schedule), Analytics with date range and release filters, Commerce. |
-| Engineer (local) | Production queue, master specs, QC, record engineering approval, request a new master, release authorization (needs both approvals on every recording), audit history. Approvals made here appear in the Artist demo and vice versa. |
+| Fan · Collection | A full-screen shelf. Scroll it (momentum, wheel or drag), jump with the A–Z almanac, sort by artist, title, date added, format, First Press or sealed; search from the icon. **Tap a spine to play it**; it pulls out and Now Playing opens. Or let a record settle in the centre and choose **Look inside**: the sleeve turns over, opens as a gatefold (liner notes, tracklist by side, numbered insert) and the disc slides out. |
+| Fan · Now Playing | The record fills the page; tap it to pause, drag around it to scrub, arrow keys to seek. Side and track (A1, B2…), Original / VinylMode, **Lyrics** beside the record on desktop, **Sides** (show previous sides), **Up Next** (your queue, then the next record on your shelf; add from your shelf). Mini-player on other pages. |
+| Fan · Marketplace | The record-store bin: flick or use the arrows to flip through Just in, First Press open, Almost gone, Coming soon, Staff picks; pull the front record out to open it. Rows below as before. |
+| Fan · Release | Buy (simulated): a numbered copy, First Press while places remain, sealed on your shelf; in-app updates from that artist turn on, and the first purchase asks once about email / push (both unticked). |
+| Fan · Artist page | Bio, socials (shown as handles; demo handles are fictional and not linked), records, and an **Updates** switch for artists you own. No follow button, no streaming links. |
+| Fan · Profile | Artists in Your Collection, simple listening history, settings. |
+| Fan · bell icon | *From Your Artists*: announcements only from artists you own records by; turned-off artists disappear. |
+| Artist | Dashboard with **Social links** editor (https only; streaming services rejected), Releases & Production, New Release wizard, Analytics, Commerce. |
+| Engineer (local) | Production queue, QC, engineering approval, release authorization, audit history. |
 
 ## Boundaries
 

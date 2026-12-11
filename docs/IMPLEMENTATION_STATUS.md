@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-05. VinylMode 3.0 private demonstration, interactive prototype, MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
+Last updated: 2026-12-11. Build 02 iteration (prototype + shared Fan nav), VinylMode 3.0 private demonstration, interactive prototype, MVP Build 01, Build 01.5 (visual review & preview tooling), plus Architectural Addendum 001 (Engineer
 environment, Artist Intelligence) and Addendum 002 (First Press, ownership-based
 artist connections).
 
@@ -16,8 +16,8 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 | Fan routes | `/` Collection (home), `/marketplace`, `/player`, `/profile`; 404 page |
 | Artist routes | `/artist`, `/artist/releases`, `/artist/upload`, `/artist/analytics`, `/artist/commerce`, `/artist/settings` |
 | Engineer routes (local preview only) | `/engineer`, `/engineer/{queue,reviews,releases,engine,audit}` via `npm run dev:engineer`; compiled out of production builds (verified by `scripts/check-bundle.mjs`) |
-| Navigation | Fan: desktop header and mobile bottom tab bar. Artist/Engineer: shared `ConsoleLayout` (sidebar on desktop, section strip on mobile). Engineer is never linked from Fan or Artist |
-| Design system | Tokens, Fraunces + Inter (self-hosted), Button, Typography, Icons, EmptyState, WoodShelf, RecordCrate, Turntable, page transitions |
+| Navigation | Fan: header plus a floating glass tab bar on all sizes (Now Playing · Collection · Marketplace · Profile), drag along the bar or swipe the page to change section, directional transitions. Artist/Engineer: shared `ConsoleLayout` (sidebar on desktop, section strip on mobile). Engineer is never linked from Fan or Artist |
+| Design system | Tokens, Fraunces + Inter (self-hosted), Button, Typography, Icons, EmptyState, WoodShelf, RecordCrate, Disc, light/dark themes (system), glass tokens for floating chrome, page transitions. Turntable removed (Build 02) |
 | Empty states | All required copy, verbatim, in `src/app/copy.ts` |
 | Browse the Marketplace | Navigates Collection → Marketplace |
 | Firestore & Storage security rules | Written and **tested against the local emulator** (`npm run test:rules`, 24 tests). Not deployed |
@@ -26,8 +26,8 @@ typed, secured and documented, not active · **Simulated** = stand-in behaviour 
 | Preview tooling | `npm run preview:deploy` — guarded Firebase Hosting preview-channel deploy (refuses `live`, demo project, >30d; verifies no source maps/audio/docs/Engineer code; `noindex`). Dry-run tested; **never deployed** (no project access yet). See `docs/REVIEW.md` |
 | VinylMode 3.0.1 private demonstration | `npm run showcase`: upload-first artist onboarding (drag and drop or choose WAV/AIFF/FLAC; embedded tags and artwork read; artist confirms details; artist pack is an optional Engineering utility), rights confirmation, real master (fingerprinted), live engine gateway client **and** manual transfer, technical review with synchronised loudness-matched A/B, Ruby Red 30-second audition, independent approvals bound to a presentation hash, authentic-edition recommendation and PRYSM Edition Studio, release authorization, invited-listener acquisition and playback. Local only. See `docs/SHOWCASE.md` |
 | Shared record renderer & models | `Disc` (7/10/12-inch, 33⅓/45/78 RPM, PRYSM, solid, translucent, marble, splatter, split), `models/edition.ts`, `models/engine.ts`, `models/catalogIntelligence.ts` |
-| Interactive prototype | `npm run demo` / `demo:engineer` / `build:demo`; Fan, Artist, Analytics and (local-only) Engineer experiences with fictional data. See `docs/DEMO.md` |
-| Tests | Vitest (57), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
+| Interactive prototype | `npm run demo` / `demo:engineer` / `build:demo`; Fan, Artist, Analytics and (local-only) Engineer experiences with fictional data. Build 02 iteration: full-screen shelf with one-tap play, 3D record object, record-filling Now Playing (sides, artist-provided lyrics, Up Next from the shelf), Marketplace bins, artist socials and updates switch, listening history. See `docs/DEMO.md` |
+| Tests | Vitest (61), rules (24), Playwright smoke (default and engineer preview, mobile + desktop, zero console errors), bundle check |
 
 ## Foundation (documented and typed, not active)
 
