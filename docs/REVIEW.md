@@ -82,6 +82,14 @@ npx firebase hosting:channel:list --project <project-id>
 npx firebase hosting:channel:delete build-01-5 --project <project-id>
 ```
 
+**Interactive prototype (Build 02 and its visual pass):** the production app has no
+data, so to review the Build 02 experience deploy the prototype instead. It contains
+fictional artists only and never the Engineer demo:
+
+```bash
+npm run preview:deploy -- --project <project-id> --channel build02-review --expires 14d --demo
+```
+
 Channel naming: one channel per build (`build-01-5`, `build-02a`, …). Expiry: 14 days
 by default (maximum 30).
 

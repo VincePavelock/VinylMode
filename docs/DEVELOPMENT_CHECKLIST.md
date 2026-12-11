@@ -28,6 +28,7 @@ A new session should read, in order: `CLAUDE.md` → this file →
 - [ ] Confirm who deploys previews and that they hold **Firebase Hosting Admin** (or Editor/Owner).
 - [ ] Run the first preview: `npm run preview:deploy -- --project <id> --channel build-01-5` (see `docs/REVIEW.md`).
 - [ ] Do **not** enable Firebase Hosting's GitHub integration.
+- [ ] Build 02 review for Devin: `npm run preview:deploy -- --project <id> --channel build02-review --expires 14d --demo` (from a signed-in Mac).
 
 ## Decisions owed (details in `docs/ARCHITECTURE.md` §9)
 
